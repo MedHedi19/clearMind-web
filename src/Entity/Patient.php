@@ -11,8 +11,8 @@ class Patient
 
     #[ORM\Id]
     #[ORM\Column(type: "integer")]
-    private int $id;
-
+    private ?int $id = null;
+    
     #[ORM\Column(type: "bigint")]
     private string $patient_id;
 

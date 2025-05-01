@@ -1,0 +1,45 @@
+{% block content %}
+<div class="container h-100 d-flex flex-column justify-content-center align-items-center">
+    <h2 class="mb-4 text-dark">Video Games</h2>
+    <div class="d-flex flex-column align-items-center gap-3">
+        <button class="btn game-btn" onclick="startGame('puzzle')">Puzzle Adventure</button>
+        <button class="btn game-btn" onclick="startGame('memory')">Memory Match</button>
+        <button class="btn game-btn" onclick="startGame('trivia')">Trivia Challenge</button>
+        <button class="btn game-btn" onclick="startGame('arcade')">Arcade Runner</button>
+    </div>
+</div>
+
+<style>
+    .game-btn {
+        background-color: #861d2a;
+        color: white;
+        padding: 0.75rem 2rem;
+        font-size: 1.1rem;
+        font-weight: 500;
+        border-radius: 8px;
+        widthroads.io/api/v2/design-system/buttons/
+        width: 200px;
+        box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.2);
+        transition: all 0.3s ease;
+        border: none;
+    }
+    .game-btn:hover {
+        background-color: #b31217;
+        transform: translateY(-2px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.3);
+    }
+    .game-btn:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(134, 29, 42, 0.3);
+    }
+</style>
+
+<script>
+    function startGame(gameType) {
+        // Placeholder for game logic
+        alert(`Starting ${gameType} game!`);
+        // Implement actual game loading logic here, e.g.:
+        // window.location.href = `/games/${gameType}`;
+    }
+</script>
+{% endblock %}

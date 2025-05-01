@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Session\SessionInterface;
 
 class PatientLoginController extends AbstractController
 {
-    #[Route('patient/patientLogin', name: 'app_patient_login')]
+    #[Route('/patient/patientLogin', name: 'app_patient_login')]
     public function login(Request $request, EntityManagerInterface $em, SessionInterface $session): Response
     {
         $error = null;
@@ -24,7 +24,12 @@ class PatientLoginController extends AbstractController
             $patient = $em->getRepository(Patient::class)->findOneBy(['patient_id' => $patientId]);
 
             if ($patient && $patient->getPassword() === $password) {
-                $session->set('patient_id', $patient->getId());
+                // Store patient ID and name in session
+                $session->set('patient', [
+                    'id' => $patient->getId(),
+                    'full_name' => $patient->getFull_name(),
+                    'patient_id' => $patient->getPatient_Id(),
+                ]);
                 return $this->redirectToRoute('app_patient_dashboard');
             }
 
@@ -36,4 +41,10 @@ class PatientLoginController extends AbstractController
         ]);
     }
 
+    #[Route('/patient/logout', name: 'app_patient_logout')]
+    public function logout(SessionInterface $session): Response
+    {
+        $session->remove('patient');
+        return $this->redirectToRoute('app_patient_login');
+    }
 }

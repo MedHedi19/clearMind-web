@@ -24,8 +24,12 @@ final class AdminLoginController extends AbstractController
             $admin = $em->getRepository(Admin::class)->findOneBy(['username' => $username]);
     
             if ($admin && $admin->getPassword() === $password) {
-                $session->set('admin_id', $admin->getAdmin_id());
-                return $this->redirectToRoute('app_admin_dashboard'); 
+                $session->set('admin', [
+                    'admin_id' => $admin->getAdmin_id(),
+                    'username' => $admin->getUsername(),
+                    // Add other relevant admin data
+                ]);
+                return $this->redirectToRoute('app_admin_dashboard');
             }
     
             $error = 'Invalid username or password.';
@@ -35,5 +39,11 @@ final class AdminLoginController extends AbstractController
             'error' => $error,
         ]);
     }
-    
+
+    #[Route('/admin/logout', name: 'app_admin_logout')]
+    public function logout(SessionInterface $session): Response
+    {
+        $session->remove('admin');
+        return $this->redirectToRoute('app_admin_login');
+    }
 }

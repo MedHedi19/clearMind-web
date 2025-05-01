@@ -17,6 +17,11 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+        }
+        .navbar-logo {
+            font-size: 1.5rem;
+            font-weight: bold;
         }
         .navbar-logo img {
             height: 40px;
@@ -110,8 +115,9 @@
                 <span class="date-time">{{ "now"|date("m/d/Y H:i:s") }}</span>
             </div>
             <div class="navbar-right">
-                <span class="welcome">Welcome, patinet</span>
-                <button class="logout-btn">Logout</button>
+<span class="welcome">Welcome, {{ patient.full_name|default('Guest') }}</span>
+<a href="{{ path('app_patient_logout') }}">
+<button class="logout-btn">Logout</button></a>
                 <div class="profile">
                     <img src="https://via.placeholder.com/40x40.png?text=PDP" alt="Profile Picture">
                     <span class="active-dot"></span>
@@ -145,7 +151,7 @@
         async function loadContent(section) {
             const mainContent = document.getElementById('main-content');
             try {
-                const response = await fetch(`/patient/dashboard/${section}`);
+                const response = await fetch(`/patient/patientDashboard/${section}`);
                 if (!response.ok) {
                     throw new Error('Network response was not ok');
                 }

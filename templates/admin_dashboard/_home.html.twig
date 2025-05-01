@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+</head>
+<body style="font-family: Arial, sans-serif; background-color: #f5f5f5; margin: 20px;">
+
+    <!-- Top Stats Section -->
+    <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+        <div style="background-color: #1e5f74; color: white; padding: 20px; border-radius: 10px; width: 22%; text-align: center;">
+            <h2 style="font-size: 40px; margin: 0;">3</h2>
+            <p style="margin: 5px 0 0;">Active Staff</p>
+        </div>
+        <div style="background-color: #1e5f74; color: white; padding: 20px; border-radius: 10px; width: 22%; text-align: center;">
+            <h2 style="font-size: 40px; margin: 0;">5</h2>
+            <p style="margin: 5px 0 0;">Total Patients</p>
+        </div>
+        <div style="background-color: #1e5f74; color: white; padding: 20px; border-radius: 10px; width: 22%; text-align: center;">
+            <h2 style="font-size: 40px; margin: 0;">9</h2>
+            <p style="margin: 5px 0 0;">Active Patients</p>
+        </div>
+        <div style="background-color: #1e5f74; color: white; padding: 20px; border-radius: 10px; width: 22%; text-align: center;">
+            <h2 style="font-size: 40px; margin: 0;">0</h2>
+            <p style="margin: 5px 0 0;">Total Appointments</p>
+        </div>
+    </div>
+
+    <!-- Main Content Section -->
+    <div style="display: flex; justify-content: space-between;">
+        <!-- Staff Information Table -->
+        <div style="background-color: white; border: 1px solid #ddd; border-radius: 10px; padding: 20px; width: 65%;">
+            <h3 style="margin: 0 0 10px;">Staff Information</h3>
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background-color: #1e5f74; color: white;">
+                        <th style="padding: 10px; text-align: left;">Staff ID</th>
+                        <th style="padding: 10px; text-align: left;">Name</th>
+                        <th style="padding: 10px; text-align: left;">Specialized</th>
+                        <th style="padding: 10px; text-align: left;">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr style="border-bottom: 1px solid #ddd;">
+                        <td style="padding: 10px;">DID-1</td>
+                        <td style="padding: 10px;">wwwwwwww</td>
+                        <td style="padding: 10px;">Doctor</td>
+                        <td style="padding: 10px;">Active</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #ddd;">
+                        <td style="padding: 10px;">DID-2</td>
+                        <td style="padding: 10px;">DOCTEST</td>
+                        <td style="padding: 10px;">psychologist</td>
+                        <td style="padding: 10px;">Active</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 10px;">DID-3</td>
+                        <td style="padding: 10px;">fds</td>
+                        <td style="padding: 10px;">Coach</td>
+                        <td style="padding: 10px;">Active</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Charts Section -->
+        <div style="width: 30%;">
+            <!-- Patient's Data Chart -->
+            <div style="background-color: white; border: 1px solid #ddd; border-radius: 10px; padding: 20px; margin-bottom: 20px;">
+                <h3 style="margin: 0 0 10px;">Patient's Data</h3>
+                <div style="position: relative; height: 200px;">
+                    <!-- Simplified representation of the area chart -->
+                    <svg style="width: 100%; height: 100%;">
+                        <polygon points="10,180 150,50 290,180" style="fill: #ffcccb; stroke: #ff6666; stroke-width: 2;" />
+                        <text x="30" y="190" style="font-size: 12px;">2025-02-19</text>
+                        <text x="140" y="190" style="font-size: 12px;">2025-02-20</text>
+                        <text x="260" y="190" style="font-size: 12px;">2025-03-20</text>
+                        <text x="0" y="50" style="font-size: 12px;">3.5</text>
+                        <text x="0" y="100" style="font-size: 12px;">2.0</text>
+                        <text x="0" y="150" style="font-size: 12px;">1.0</text>
+                    </svg>
+                </div>
+                <div style="text-align: center; margin-top: 10px;">
+                    <span style="color: #ff6666;">●</span> 0
+                </div>
+            </div>
+
+            <!-- Doctor's Data Chart -->
+            <div style="background-color: white; border: 1px solid #ddd; border-radius: 10px; padding: 20px;">
+                <h3 style="margin: 0 0 10px;">Doctor's Data</h3>
+                <div style="position: relative; height: 100px;">
+                    <!-- Simplified representation of the bar chart -->
+                    <div style="background-color: #ff6666; height: 30px; width: 80%; margin-bottom: 10px;"></div>
+                    <div style="background-color: #ff6666; height: 30px; width: 60%;"></div>
+                    <div style="position: absolute; left: 0; top: 0;">
+                        <text style="font-size: 12px;">2025-02-19</text>
+                    </div>
+                    <div style="position: absolute; left: 0; top: 40px;">
+                        <text style="font-size: 12px;">2025-03-15</text>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
