@@ -70,203 +70,323 @@ class Patient
     #[ORM\Column(type: "string", length: 100)]
     private string $price;
 
-    public function getId()
+    /**
+     * @return int
+     */
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function setId($value)
+    /**
+     * @param int $id
+     */
+    public function setId(int $id): void
     {
-        $this->id = $value;
+        $this->id = $id;
     }
 
-    public function getPatient_id()
+    /**
+     * @return string
+     */
+    public function getPatientId(): string
     {
         return $this->patient_id;
     }
 
-    public function setPatient_id($value)
+    /**
+     * @param string $patient_id
+     */
+    public function setPatientId(string $patient_id): void
     {
-        $this->patient_id = $value;
+        $this->patient_id = $patient_id;
     }
 
-    public function getPassword()
+    /**
+     * @return string
+     */
+    public function getPassword(): string
     {
         return $this->password;
     }
 
-    public function setPassword($value)
+    /**
+     * @param string $password
+     */
+    public function setPassword(string $password): void
     {
-        $this->password = $value;
+        $this->password = $password;
     }
 
-    public function getFull_name()
+    /**
+     * @return string
+     */
+    public function getFullName(): string
     {
         return $this->full_name;
     }
 
-    public function setFull_name($value)
+    /**
+     * @param string $full_name
+     */
+    public function setFullName(string $full_name): void
     {
-        $this->full_name = $value;
+        $this->full_name = $full_name;
     }
 
-    public function getGender()
+    /**
+     * @return string
+     */
+    public function getGender(): string
     {
         return $this->gender;
     }
 
-    public function setGender($value)
+    /**
+     * @param string $gender
+     */
+    public function setGender(string $gender): void
     {
-        $this->gender = $value;
+        $this->gender = $gender;
     }
 
-    public function getMobile_number()
+    /**
+     * @return string
+     */
+    public function getMobileNumber(): string
     {
         return $this->mobile_number;
     }
 
-    public function setMobile_number($value)
+    /**
+     * @param string $mobile_number
+     */
+    public function setMobileNumber(string $mobile_number): void
     {
-        $this->mobile_number = $value;
+        $this->mobile_number = $mobile_number;
     }
 
-    public function getAddress()
+    /**
+     * @return string
+     */
+    public function getAddress(): string
     {
         return $this->address;
     }
 
-    public function setAddress($value)
+    /**
+     * @param string $address
+     */
+    public function setAddress(string $address): void
     {
-        $this->address = $value;
+        $this->address = $address;
     }
 
-    public function getImage()
+    /**
+     * @return string
+     */
+    public function getImage(): string
     {
         return $this->image;
     }
 
-    public function setImage($value)
+    /**
+     * @param string $image
+     */
+    public function setImage(string $image): void
     {
-        $this->image = $value;
+        $this->image = $image;
     }
 
-    public function getDescription()
+    /**
+     * @return string
+     */
+    public function getDescription(): string
     {
         return $this->description;
     }
 
-    public function setDescription($value)
+    /**
+     * @param string $description
+     */
+    public function setDescription(string $description): void
     {
-        $this->description = $value;
+        $this->description = $description;
     }
 
-    public function getDiagnosis()
+    /**
+     * @return string
+     */
+    public function getDiagnosis(): string
     {
         return $this->diagnosis;
     }
 
-    public function setDiagnosis($value)
+    /**
+     * @param string $diagnosis
+     */
+    public function setDiagnosis(string $diagnosis): void
     {
-        $this->diagnosis = $value;
+        $this->diagnosis = $diagnosis;
     }
 
-    public function getTreatment()
+    /**
+     * @return string
+     */
+    public function getTreatment(): string
     {
         return $this->treatment;
     }
 
-    public function setTreatment($value)
+    /**
+     * @param string $treatment
+     */
+    public function setTreatment(string $treatment): void
     {
-        $this->treatment = $value;
+        $this->treatment = $treatment;
     }
 
-    public function getDoctor()
+    /**
+     * @return string
+     */
+    public function getDoctor(): string
     {
         return $this->doctor;
     }
 
-    public function setDoctor($value)
+    /**
+     * @param string $doctor
+     */
+    public function setDoctor(string $doctor): void
     {
-        $this->doctor = $value;
+        $this->doctor = $doctor;
     }
 
-    public function getSpecialized()
+    /**
+     * @return string
+     */
+    public function getSpecialized(): string
     {
         return $this->specialized;
     }
 
-    public function setSpecialized($value)
+    /**
+     * @param string $specialized
+     */
+    public function setSpecialized(string $specialized): void
     {
-        $this->specialized = $value;
+        $this->specialized = $specialized;
     }
 
-    public function getDate()
+    /**
+     * @return \DateTimeInterface
+     */
+    public function getDate(): \DateTimeInterface
     {
         return $this->date;
     }
 
-    public function setDate($value)
+    /**
+     * @param \DateTimeInterface $date
+     */
+    public function setDate(\DateTimeInterface $date): void
     {
-        $this->date = $value;
+        $this->date = $date;
     }
 
-    public function getDate_modify()
+    /**
+     * @return \DateTimeInterface
+     */
+    public function getDateModify(): \DateTimeInterface
     {
         return $this->date_modify;
     }
 
-    public function setDate_modify($value)
+    /**
+     * @param \DateTimeInterface $date_modify
+     */
+    public function setDateModify(\DateTimeInterface $date_modify): void
     {
-        $this->date_modify = $value;
+        $this->date_modify = $date_modify;
     }
 
-    public function getDate_delete()
+    /**
+     * @return \DateTimeInterface
+     */
+    public function getDateDelete(): \DateTimeInterface
     {
         return $this->date_delete;
     }
 
-    public function setDate_delete($value)
+    /**
+     * @param \DateTimeInterface $date_delete
+     */
+    public function setDateDelete(\DateTimeInterface $date_delete): void
     {
-        $this->date_delete = $value;
+        $this->date_delete = $date_delete;
     }
 
-    public function getStatus()
+    /**
+     * @return string
+     */
+    public function getStatus(): string
     {
         return $this->status;
     }
 
-    public function setStatus($value)
+    /**
+     * @param string $status
+     */
+    public function setStatus(string $status): void
     {
-        $this->status = $value;
+        $this->status = $status;
     }
 
-    public function getFirst_time()
+    /**
+     * @return string
+     */
+    public function getFirstTime(): string
     {
         return $this->first_time;
     }
 
-    public function setFirst_time($value)
+    /**
+     * @param string $first_time
+     */
+    public function setFirstTime(string $first_time): void
     {
-        $this->first_time = $value;
+        $this->first_time = $first_time;
     }
 
-    public function getStatus_pay()
+    /**
+     * @return string
+     */
+    public function getStatusPay(): string
     {
         return $this->status_pay;
     }
 
-    public function setStatus_pay($value)
+    /**
+     * @param string $status_pay
+     */
+    public function setStatusPay(string $status_pay): void
     {
-        $this->status_pay = $value;
+        $this->status_pay = $status_pay;
     }
 
-    public function getPrice()
+    /**
+     * @return string
+     */
+    public function getPrice(): string
     {
         return $this->price;
     }
 
-    public function setPrice($value)
+    /**
+     * @param string $price
+     */
+    public function setPrice(string $price): void
     {
-        $this->price = $value;
+        $this->price = $price;
     }
 }

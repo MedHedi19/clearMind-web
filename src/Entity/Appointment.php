@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use DateTimeInterface;
 use Doctrine\ORM\Mapping as ORM;
 
 
@@ -41,13 +42,13 @@ class Appointment
     private string $address;
 
     #[ORM\Column(type: "date")]
-    private \DateTimeInterface $date;
+    private DateTimeInterface $date;
 
     #[ORM\Column(type: "date")]
-    private \DateTimeInterface $date_modify;
+    private DateTimeInterface $date_modify;
 
     #[ORM\Column(type: "date")]
-    private \DateTimeInterface $date_delete;
+    private DateTimeInterface $date_delete;
 
     #[ORM\Column(type: "string", length: 50)]
     private string $status;
@@ -59,175 +60,282 @@ class Appointment
     private string $specialized;
 
     #[ORM\Column(type: "date")]
-    private \DateTimeInterface $schedule;
+    private DateTimeInterface $schedule;
 
-    public function getId()
+    /**
+     * @return int
+     */
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function setId($value)
+    /**
+     * @param int $id
+     */
+    public function setId(int $id): void
     {
-        $this->id = $value;
+        $this->id = $id;
     }
 
-    public function getAppointment_id()
+    /**
+     * @return int
+     */
+    public function getAppointmentId(): int
     {
         return $this->appointment_id;
     }
 
-    public function setAppointment_id($value)
+    /**
+     * @param int $appointment_id
+     */
+    public function setAppointmentId(int $appointment_id): void
     {
-        $this->appointment_id = $value;
+        $this->appointment_id = $appointment_id;
     }
 
-    public function getPatient_id()
+    /**
+     * @return string
+     */
+    public function getPatientId(): string
     {
         return $this->patient_id;
     }
 
-    public function setPatient_id($value)
+    /**
+     * @param string $patient_id
+     */
+    public function setPatientId(string $patient_id): void
     {
-        $this->patient_id = $value;
+        $this->patient_id = $patient_id;
     }
 
-    public function getName()
+    /**
+     * @return string
+     */
+    public function getName(): string
     {
         return $this->name;
     }
 
-    public function setName($value)
+    /**
+     * @param string $name
+     */
+    public function setName(string $name): void
     {
-        $this->name = $value;
+        $this->name = $name;
     }
 
-    public function getGender()
+    /**
+     * @return string
+     */
+    public function getGender(): string
     {
         return $this->gender;
     }
 
-    public function setGender($value)
+    /**
+     * @param string $gender
+     */
+    public function setGender(string $gender): void
     {
-        $this->gender = $value;
+        $this->gender = $gender;
     }
 
-    public function getDescription()
+    /**
+     * @return string
+     */
+    public function getDescription(): string
     {
         return $this->description;
     }
 
-    public function setDescription($value)
+    /**
+     * @param string $description
+     */
+    public function setDescription(string $description): void
     {
-        $this->description = $value;
+        $this->description = $description;
     }
 
-    public function getDiagnosis()
+    /**
+     * @return string
+     */
+    public function getDiagnosis(): string
     {
         return $this->diagnosis;
     }
 
-    public function setDiagnosis($value)
+    /**
+     * @param string $diagnosis
+     */
+    public function setDiagnosis(string $diagnosis): void
     {
-        $this->diagnosis = $value;
+        $this->diagnosis = $diagnosis;
     }
 
-    public function getTreatment()
+    /**
+     * @return string
+     */
+    public function getTreatment(): string
     {
         return $this->treatment;
     }
 
-    public function setTreatment($value)
+    /**
+     * @param string $treatment
+     */
+    public function setTreatment(string $treatment): void
     {
-        $this->treatment = $value;
+        $this->treatment = $treatment;
     }
 
-    public function getMobile_number()
+    /**
+     * @return string
+     */
+    public function getMobileNumber(): string
     {
         return $this->mobile_number;
     }
 
-    public function setMobile_number($value)
+    /**
+     * @param string $mobile_number
+     */
+    public function setMobileNumber(string $mobile_number): void
     {
-        $this->mobile_number = $value;
+        $this->mobile_number = $mobile_number;
     }
 
-    public function getAddress()
+    /**
+     * @return string
+     */
+    public function getAddress(): string
     {
         return $this->address;
     }
 
-    public function setAddress($value)
+    /**
+     * @param string $address
+     */
+    public function setAddress(string $address): void
     {
-        $this->address = $value;
+        $this->address = $address;
     }
 
-    public function getDate()
+    /**
+     * @return DateTimeInterface
+     */
+    public function getDate(): DateTimeInterface
     {
         return $this->date;
     }
 
-    public function setDate($value)
+    /**
+     * @param DateTimeInterface $date
+     */
+    public function setDate(DateTimeInterface $date): void
     {
-        $this->date = $value;
+        $this->date = $date;
     }
 
-    public function getDate_modify()
+    /**
+     * @return DateTimeInterface
+     */
+    public function getDateModify(): DateTimeInterface
     {
         return $this->date_modify;
     }
 
-    public function setDate_modify($value)
+    /**
+     * @param DateTimeInterface $date_modify
+     */
+    public function setDateModify(DateTimeInterface $date_modify): void
     {
-        $this->date_modify = $value;
+        $this->date_modify = $date_modify;
     }
 
-    public function getDate_delete()
+    /**
+     * @return DateTimeInterface
+     */
+    public function getDateDelete(): DateTimeInterface
     {
         return $this->date_delete;
     }
 
-    public function setDate_delete($value)
+    /**
+     * @param DateTimeInterface $date_delete
+     */
+    public function setDateDelete(DateTimeInterface $date_delete): void
     {
-        $this->date_delete = $value;
+        $this->date_delete = $date_delete;
     }
 
-    public function getStatus()
+    /**
+     * @return string
+     */
+    public function getStatus(): string
     {
         return $this->status;
     }
 
-    public function setStatus($value)
+    /**
+     * @param string $status
+     */
+    public function setStatus(string $status): void
     {
-        $this->status = $value;
+        $this->status = $status;
     }
 
-    public function getDoctor()
+    /**
+     * @return string
+     */
+    public function getDoctor(): string
     {
         return $this->doctor;
     }
 
-    public function setDoctor($value)
+    /**
+     * @param string $doctor
+     */
+    public function setDoctor(string $doctor): void
     {
-        $this->doctor = $value;
+        $this->doctor = $doctor;
     }
 
-    public function getSpecialized()
+    /**
+     * @return string
+     */
+    public function getSpecialized(): string
     {
         return $this->specialized;
     }
 
-    public function setSpecialized($value)
+    /**
+     * @param string $specialized
+     */
+    public function setSpecialized(string $specialized): void
     {
-        $this->specialized = $value;
+        $this->specialized = $specialized;
     }
 
-    public function getSchedule()
+    /**
+     * @return DateTimeInterface
+     */
+    public function getSchedule(): DateTimeInterface
     {
         return $this->schedule;
     }
 
-    public function setSchedule($value)
+    /**
+     * @param DateTimeInterface $schedule
+     */
+    public function setSchedule(DateTimeInterface $schedule): void
     {
-        $this->schedule = $value;
+        $this->schedule = $schedule;
+    }
+
+    public function __toString(): string
+    {
+        return $this->name;
     }
 }
