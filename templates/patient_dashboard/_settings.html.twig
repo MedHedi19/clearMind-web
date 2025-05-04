@@ -1,49 +1,50 @@
 <div style="display: flex; flex: 1; padding: 20px; gap: 20px;">
+
+
+    <!-- Right Section: Edit Profile Form -->
+    <div style="flex: 1; background: white; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); border-left: 4px solid #861d2a; padding: 20px;">
+    <h3 style="margin-bottom: 20px; font-size: 18px; font-weight: bold; color: #333;">Edit Profile</h3>
+<form method="post" action="{{ path('app_patient_update_profile') }}">
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; font-size: 14px; color: #333; margin-bottom: 5px;">Patient ID:</label>
+            <input type="text" value="{{ full_patient.patient_id }}" readonly style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; background: #f0f0f0; display:disabled">
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; font-size: 14px; color: #333; margin-bottom: 5px;">Name:</label>
+            <input type="text" name="full_name" value="{{ full_patient.full_name }}" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px;">
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; font-size: 14px; color: #333; margin-bottom: 5px;">Mobile Number:</label>
+            <input type="text" name="mobile_number" value="{{ full_patient.mobile_number }}" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px;">
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; font-size: 14px; color: #333; margin-bottom: 5px;">Gender:</label>
+            <select name="gender" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px;">
+                <option value="Female" {% if full_patient.gender == 'Female' %}selected{% endif %}>Female</option>
+                <option value="Male" {% if full_patient.gender == 'Male' %}selected{% endif %}>Male</option>
+                <option value="Other" {% if full_patient.gender == 'Other' %}selected{% endif %}>Other</option>
+            </select>
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; font-size: 14px; color: #333; margin-bottom: 5px;">Password:</label>
+            <input type="password" name="password" value="" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px;">
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; font-size: 14px; color: #333; margin-bottom: 5px;">Address:</label>
+            <textarea name="address" style="width: 100%; height: 100px; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; resize: vertical;">{{ full_patient.address }}</textarea>
+        </div>
+        <button type="submit" style="padding: 10px 20px; background: #861d2a; color: white; border: none; border-radius: 5px; font-size: 14px; cursor: pointer;">Update</button>
+    </form>
+</div>
     <!-- Left Section: Profile Overview -->
     <div style="flex: 1; background: white; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); border-left: 4px solid #861d2a; padding: 20px; text-align: center;">
         <img src="https://via.placeholder.com/150x150.png?text=MAFIA" alt="Profile Image" style="width: 150px; height: 150px; border-radius: 50%; margin-bottom: 15px;">
         <button style="padding: 10px 20px; background: #861d2a; color: white; border: none; border-radius: 5px; font-size: 14px; cursor: pointer; margin-bottom: 20px;">Import</button>
         <div style="text-align: left;">
-            <p style="margin: 5px 0; font-size: 14px; color: #333;"><strong style="font-weight: bold;">Patient ID:</strong> 123456789</p>
-            <p style="margin: 5px 0; font-size: 14px; color: #333;"><strong style="font-weight: bold;">Name:</strong> sdfhfgjkl</p>
-            <p style="margin: 5px 0; font-size: 14px; color: #333;"><strong style="font-weight: bold;">Mobile Number:</strong> 234567</p>
-            <p style="margin: 5px 0; font-size: 14px; color: #333;"><strong style="font-weight: bold;">Date Created:</strong> 2025-02-19</p>
-        </div>
-    </div>
-
-    <!-- Right Section: Edit Profile Form -->
-    <div style="flex: 1; background: white; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); border-left: 4px solid #861d2a; padding: 20px;">
-        <h3 style="margin-bottom: 20px; font-size: 18px; font-weight: bold; color: #333;">Edit Profile</h3>
-        <form>
-            <div style="margin-bottom: 15px;">
-                <label style="display: block; font-size: 14px; color: #333; margin-bottom: 5px;">Patient ID:</label>
-                <input type="text" value="123456789" readonly style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; background: #f0f0f0;">
-            </div>
-            <div style="margin-bottom: 15px;">
-                <label style="display: block; font-size: 14px; color: #333; margin-bottom: 5px;">Name:</label>
-                <input type="text" value="sdfhfgjkl" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px;">
-            </div>
-            <div style="margin-bottom: 15px;">
-                <label style="display: block; font-size: 14px; color: #333; margin-bottom: 5px;">Mobile Number:</label>
-                <input type="text" value="234567" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px;">
-            </div>
-            <div style="margin-bottom: 15px;">
-                <label style="display: block; font-size: 14px; color: #333; margin-bottom: 5px;">Gender:</label>
-                <select style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px;">
-                    <option value="Female" selected>Female</option>
-                    <option value="Male">Male</option>
-                    <option value="Other">Other</option>
-                </select>
-            </div>
-            <div style="margin-bottom: 15px;">
-                <label style="display: block; font-size: 14px; color: #333; margin-bottom: 5px;">Password:</label>
-                <input type="password" value="VyGKyxV6" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px;">
-            </div>
-            <div style="margin-bottom: 15px;">
-                <label style="display: block; font-size: 14px; color: #333; margin-bottom: 5px;">Address:</label>
-                <textarea style="width: 100%; height: 100px; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; resize: vertical;">GKL</textarea>
-            </div>
-            <button type="submit" style="padding: 10px 20px; background: #861d2a; color: white; border: none; border-radius: 5px; font-size: 14px; cursor: pointer;">Update</button>
-        </form>
+    <p style="margin: 5px 0; font-size: 14px; color: #333;"><strong style="font-weight: bold;">Patient ID:</strong> {{ full_patient.patient_id }}</p>
+    <p style="margin: 5px 0; font-size: 14px; color: #333;"><strong style="font-weight: bold;">Name:</strong> {{ full_patient.full_name }}</p>
+    <p style="margin: 5px 0; font-size: 14px; color: #333;"><strong style="font-weight: bold;">Mobile Number:</strong> {{ full_patient.mobile_number }}</p>
+    <p style="margin: 5px 0; font-size: 14px; color: #333;"><strong style="font-weight: bold;">Date Created:</strong> {{ full_patient.date|date('Y-m-d') }}</p>
+</div>
     </div>
 </div>
