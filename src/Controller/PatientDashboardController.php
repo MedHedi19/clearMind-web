@@ -5,14 +5,21 @@ namespace App\Controller;
 use App\Entity\Doctor;
 use App\Entity\Patient;
 use App\Entity\Appointment;
+use App\Entity\Message;
+use App\Entity\Payment;
 use Doctrine\ORM\EntityManagerInterface;
+use GuzzleHttp\Client;
 use Psr\Log\LoggerInterface;
+use Stripe\Stripe;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-
+use Stripe\Checkout\Session;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Psr\Http\Client\ClientInterface;
 final class PatientDashboardController extends AbstractController
 {
     private $logger;
@@ -37,8 +44,9 @@ final class PatientDashboardController extends AbstractController
         ]);
     }
 
+
     #[Route('/patient/patientDashboard/{section}', name: 'app_patient_dashboard_section')]
-    public function loadSection(string $section, SessionInterface $session, EntityManagerInterface $em): Response
+    public function loadSection(string $section, SessionInterface $session, EntityManagerInterface $em, Request $request): Response
     {
         $patient = $session->get('patient', []);
         if (!$patient) {       
@@ -46,29 +54,57 @@ final class PatientDashboardController extends AbstractController
             return $this->redirectToRoute('app_patient_login');
         }
 
-        // Fetch all active doctors for both "staff" and "appointments" sections
         $doctors = [];
         if ($section === 'staff' || $section === 'appointments') {
             $doctors = $em->getRepository(Doctor::class)->findBy(['delete_date' => null]);
             $this->logger->info('Fetched ' . count($doctors) . ' doctors for ' . $section . ' section');
         }
 
-        // Fetch patient records for the "home" section
         $patientRecords = [];
+        $appointments = [];
         if ($section === 'home') {
             $patientRecords = $em->getRepository(Patient::class)->findBy([
                 'patient_id' => $patient['patient_id'] ?? null,
                 'date_delete' => null,
             ]);
             $this->logger->info('Fetched ' . count($patientRecords) . ' patient records for home section');
+
+            $queryBuilder = $em->getRepository(Appointment::class)->createQueryBuilder('a')
+                ->where('a.patient_id = :patient_id')
+                ->andWhere('a.date_delete IS NULL OR a.date_delete = :invalid_date')
+                ->setParameter('patient_id', $patient['patient_id'] ?? null)
+                ->setParameter('invalid_date', '0000-00-00')
+                ->orderBy('a.schedule', 'ASC');
+
+            $appointments = $queryBuilder->getQuery()->getResult();
+            $this->logger->info('Fetched ' . count($appointments) . ' appointments for patient ID ' . ($patient['patient_id'] ?? 'unknown'));
+        }
+
+        $payments = [];
+        if ($section === 'payments') {
+            $queryBuilder = $em->getRepository(Payment::class)->createQueryBuilder('p')
+                ->where('p.patient_id = :patient_id')
+                ->setParameter('patient_id', $patient['patient_id'] ?? null)
+                ->orderBy('p.date', 'DESC');
+
+            $payments = $queryBuilder->getQuery()->getResult();
+            $this->logger->info('Fetched ' . count($payments) . ' payments for patient ID ' . ($patient['patient_id'] ?? 'unknown'));
         }
 
         $fullPatient = null;
-        if ($section === 'settings' || $section === 'appointments') {
+        if ($section === 'payments' || $section === 'settings' || $section === 'appointments' || $section === 'chatbot') {
             $patientId = $patient['id'];
             $fullPatient = $em->getRepository(Patient::class)->find($patientId);
             if (!$fullPatient) {
                 $this->logger->error('Patient ID ' . $patientId . ' not found for ' . $section . ' section');
+            }
+        }
+
+        $chatbotResponse = null;
+        if ($section === 'chatbot' && $request->isMethod('POST')) {
+            $userInput = $request->request->get('user_input');
+            if ($userInput) {
+                $chatbotResponse = $this->getOllamaResponse($userInput);
             }
         }
 
@@ -79,6 +115,8 @@ final class PatientDashboardController extends AbstractController
             'games' => 'patient_dashboard/_games.html.twig',
             'settings' => 'patient_dashboard/_settings.html.twig',
             'payments' => 'patient_dashboard/_payments.html.twig',
+            'chatbot' => 'patient_dashboard/_chatbot.html.twig',
+            'messages' => 'patient_dashboard/_messages.html.twig',
             default => throw $this->createNotFoundException('Section not found'),
         };
 
@@ -86,10 +124,123 @@ final class PatientDashboardController extends AbstractController
             'patient' => $patient,
             'patient_records' => $patientRecords,
             'full_patient' => $fullPatient,
-            'doctors' => $doctors
+            'doctors' => $doctors,
+            'appointments' => $appointments,
+            'payments' => $payments,
+            'chatbot_response' => $chatbotResponse,
         ]);
     }
 
+    #[Route('/patient/process-payment/{paymentId}', name: 'app_process_payment', methods: ['POST'])]
+    public function processPayment(int $paymentId, Request $request, EntityManagerInterface $em, SessionInterface $session): Response
+    {
+        $patient = $session->get('patient', []);
+        if (!$patient) {
+            $this->logger->warning('No patient data in session, redirecting to login');
+            return $this->redirectToRoute('app_patient_login');
+        }
+
+        $payment = $em->getRepository(Payment::class)->find($paymentId);
+        if (!$payment) {
+            $this->logger->error('Payment ID ' . $paymentId . ' not found');
+            $this->addFlash('error', 'Payment not found.');
+            return $this->redirectToRoute('app_patient_dashboard_section', ['section' => 'payments']);
+        }
+
+        $amount = $payment->getTotal_price();
+        $patientId = $patient['patient_id'];
+
+        try {
+            Stripe::setApiKey('sk_test_51R19kHHJiJV0Z4FudkPJ492FhXd8dW1cIt22baOgoI48wEFoE2HN1aD53OO06rQszsSeVNxYB2MgA2AFQzZVsGDz00G83s6TVN');
+
+            $session = Session::create([
+                'mode' => 'payment',
+                'success_url' => $this->generateUrl('app_payment_success', [], UrlGeneratorInterface::ABSOLUTE_URL) . '?session_id={CHECKOUT_SESSION_ID}',
+                'cancel_url' => $this->generateUrl('app_payment_cancel', [], UrlGeneratorInterface::ABSOLUTE_URL),
+                'line_items' => [[
+                    'quantity' => 1,
+                    'price_data' => [
+                        'currency' => 'eur',
+                        'unit_amount' => (int) ($amount * 100),
+                        'product_data' => [
+                            'name' => 'Medical Appointment Payment',
+                        ],
+                    ],
+                ]],
+                'metadata' => [
+                    'payment_id' => $paymentId, // Store paymentId in metadata
+                ],
+            ]);
+
+            return $this->redirect($session->url);
+        } catch (\Exception $e) {
+            $this->logger->error('Payment processing failed: ' . $e->getMessage());
+            $this->addFlash('error', 'Payment processing failed. Please try again.');
+            return $this->redirectToRoute('app_patient_dashboard_section', ['section' => 'payments']);
+        }
+    }
+
+    #[Route('/patient/payment-success', name: 'app_payment_success')]
+    public function paymentSuccess(Request $request, EntityManagerInterface $em, SessionInterface $session): Response
+    {
+        $patient = $session->get('patient', []);
+        if (!$patient) {
+            $this->logger->warning('No patient data in session, redirecting to login');
+            return $this->redirectToRoute('app_patient_login');
+        }
+
+        // Retrieve the Stripe session ID from the query parameter
+        $sessionId = $request->query->get('session_id');
+        if (!$sessionId) {
+            $this->logger->error('Stripe session ID not provided in success redirect');
+            $this->addFlash('error', 'Payment verification failed. Missing session ID.');
+            return $this->redirectToRoute('app_patient_dashboard_section', ['section' => 'payments']);
+        }
+
+        try {
+            Stripe::setApiKey('sk_test_51R19kHHJiJV0Z4FudkPJ492FhXd8dW1cIt22baOgoI48wEFoE2HN1aD53OO06rQszsSeVNxYB2MgA2AFQzZVsGDz00G83s6TVN');
+            $stripeSession = Session::retrieve($sessionId);
+
+            // Get paymentId from metadata
+            $paymentId = $stripeSession->metadata['payment_id'] ?? null;
+            if (!$paymentId) {
+                $this->logger->error('Payment ID not found in Stripe session metadata');
+                $this->addFlash('error', 'Payment verification failed. Missing payment ID.');
+                return $this->redirectToRoute('app_patient_dashboard_section', ['section' => 'payments']);
+            }
+
+            $patientId = $patient['id'];
+            $fullPatient = $em->getRepository(Patient::class)->find($patientId);
+            $payment = $em->getRepository(Payment::class)->find($paymentId);
+
+            if ($fullPatient && $payment) {
+                $fullPatient->setStatus_pay('Paid');
+                $payment->setDate_pay(new \DateTime()); // Update date_pay to current date
+                $em->persist($fullPatient);
+                $em->persist($payment);
+                $em->flush();
+
+                $this->logger->info('Payment status updated successfully for patient ID ' . $patientId . ' and payment ID ' . $paymentId);
+                $this->addFlash('success', 'Payment status updated successfully!');
+            } else {
+                $this->logger->error('Patient or Payment not found for update: Patient ID ' . $patientId . ', Payment ID ' . $paymentId);
+                $this->addFlash('error', 'Failed to update payment status due to missing data.');
+            }
+        } catch (\Exception $e) {
+            $this->logger->error('Failed to update payment status: ' . $e->getMessage());
+            $this->addFlash('error', 'Failed to update payment status.');
+        }
+
+        return $this->redirectToRoute('app_patient_dashboard_section', ['section' => 'payments']);
+    }
+
+    #[Route('/patient/payment-cancel', name: 'app_payment_cancel')]
+    public function paymentCancel(): Response
+    {
+        $this->addFlash('error', 'Payment was cancelled.');
+        return $this->redirectToRoute('app_patient_dashboard_section', ['section' => 'payments']);
+    }
+    
     #[Route('/patient/update-profile', name: 'app_patient_update_profile', methods: ['POST'])]
     public function updateProfile(Request $request, SessionInterface $session, EntityManagerInterface $em): Response
     {
@@ -204,5 +355,163 @@ final class PatientDashboardController extends AbstractController
         }
 
         return $this->redirectToRoute('app_patient_dashboard_section', ['section' => 'appointments']);
+    }
+    private function getOllamaResponse(string $userInput): ?string
+    {
+        $client = new Client();
+        $ollamaApiUrl = 'http://127.0.0.1:11434/api/generate';
+        $guidance = 'ne reponds qu\'aux questions médicales : ';
+        $payload = [
+            'model' => 'llama3.2',
+            'prompt' => $guidance . $userInput,
+        ];
+
+        try {
+            $response = $client->post($ollamaApiUrl, [
+                'headers' => ['Content-Type' => 'application/json'],
+                'json' => $payload,
+                'stream' => true,
+            ]);
+
+            $fullResponse = '';
+            foreach ($client->stream($response) as $data) {
+                $line = trim((string)$data);
+                if ($line) {
+                    $json = json_decode($line, true);
+                    if (isset($json['response'])) {
+                        $partialResponse = $json['response'];
+                        if (strpos($partialResponse, '<think>') === false && strpos($partialResponse, '</think>') === false) {
+                            $fullResponse .= $partialResponse;
+                        }
+                    }
+                    if (isset($json['done']) && $json['done']) {
+                        break;
+                    }
+                }
+            }
+
+            return $fullResponse ?: 'Aucune réponse valide reçue.';
+        } catch (\Exception $e) {
+            $this->logger->error('Ollama API request failed: ' . $e->getMessage());
+            return 'Erreur de connexion à l\'API Ollama.';
+        }
+    }
+
+    #[Route('/patient/patientDashboard/chatbot/stream', name: 'app_chatbot_stream', methods: ['GET', 'POST'])]
+    public function streamChatbot(Request $request, ClientInterface $client): StreamedResponse
+    {
+        $userInput = $request->request->get('user_input');
+        if (!$userInput && $request->getMethod() === 'POST') {
+            return new StreamedResponse(function () {
+                echo "data: " . json_encode(['response' => 'Veuillez entrer une requête.']) . "\n\n";
+                flush();
+            }, 200, ['Content-Type' => 'text/event-stream']);
+        }
+
+        return new StreamedResponse(function () use ($userInput, $client) {
+            $ollamaApiUrl = $_ENV['OLLAMA_API_URL'] ?? 'http://127.0.0.1:11434/api/generate';
+            $guidance = 'ne reponds qu\'aux questions médicales : ';
+            $payload = ['model' => 'llama3.2', 'prompt' => $guidance . $userInput];
+
+            try {
+                // Create a PSR-17 request factory (needed for PSR-18)
+                $requestFactory = new \Http\Factory\Guzzle\RequestFactory();
+                $streamFactory = new \Http\Factory\Guzzle\StreamFactory();
+
+                // Build the HTTP request
+                $request = $requestFactory->createRequest('POST', $ollamaApiUrl)
+                    ->withHeader('Content-Type', 'application/json')
+                    ->withBody($streamFactory->createStream(json_encode($payload)));
+
+                // Send the request
+                $response = $client->sendRequest($request);
+
+                if ($response->getStatusCode() !== 200) {
+                    throw new \Exception('Ollama API returned status: ' . $response->getStatusCode());
+                }
+
+                $fullResponse = '';
+                $body = $response->getBody();
+                $lines = explode("\n", (string)$body);
+
+                foreach ($lines as $line) {
+                    $line = trim($line);
+                    if ($line) {
+                        $json = json_decode($line, true);
+                        if (isset($json['response'])) {
+                            $partialResponse = $json['response'];
+                            if (strpos($partialResponse, '<think>') === false && strpos($partialResponse, '</think>') === false) {
+                                $fullResponse .= $partialResponse;
+                                echo "data: " . json_encode(['response' => $partialResponse]) . "\n\n";
+                                flush();
+                            }
+                        }
+                        if (isset($json['done']) && $json['done']) {
+                            break;
+                        }
+                    }
+                }
+
+                if (!$fullResponse) {
+                    echo "data: " . json_encode(['response' => 'Aucune réponse valide reçue.']) . "\n\n";
+                    flush();
+                }
+            } catch (\Exception $e) {
+                $this->logger->error('Ollama API streaming failed: ' . $e->getMessage());
+                echo "data: " . json_encode(['response' => 'Erreur de connexion à l\'API Ollama: ' . $e->getMessage()]) . "\n\n";
+                flush();
+            }
+        }, 200, [
+            'Content-Type' => 'text/event-stream',
+            'Cache-Control' => 'no-cache',
+            'Connection' => 'keep-alive',
+        ]);
+    }
+
+    #[Route('/patient/patientDashboard/send-message', name: 'app_patient_send_message', methods: ['POST'])]
+    public function sendMessage(Request $request, SessionInterface $session, EntityManagerInterface $em): Response
+    {
+        $patient = $session->get('patient', []);
+        if (!$patient) {
+            $this->logger->warning('No patient data in session, redirecting to login');
+            return $this->redirectToRoute('app_patient_login');
+        }
+
+        $doctorId = $request->request->get('doctor_id');
+        $content = $request->request->get('content');
+
+        if (!$doctorId || !$content) {
+            $this->logger->warning('Missing doctor ID or message content');
+            $this->addFlash('error', 'Please provide a message and select a doctor.');
+            return $this->redirectToRoute('app_patient_dashboard_section', ['section' => 'staff']);
+        }
+
+        $doctor = $em->getRepository(Doctor::class)->find($doctorId);
+        if (!$doctor) {
+            $this->logger->error('Doctor ID ' . $doctorId . ' not found');
+            $this->addFlash('error', 'Doctor not found.');
+            return $this->redirectToRoute('app_patient_dashboard_section', ['section' => 'staff']);
+        }
+
+        try {
+            $message = new Message();
+            $message->setSenderId($patient['patient_id'])
+                    ->setSenderType('patient')
+                    ->setRecipientId($doctorId)
+                    ->setRecipientType('doctor')
+                    ->setContent($content)
+                    ->setIsRead(false);
+
+            $em->persist($message);
+            $em->flush();
+
+            $this->logger->info('Message sent from patient ID ' . $patient['patient_id'] . ' to doctor ID ' . $doctorId);
+            $this->addFlash('success', 'Message sent successfully!');
+        } catch (\Exception $e) {
+            $this->logger->error('Failed to send message: ' . $e->getMessage());
+            $this->addFlash('error', 'Failed to send message. Please try again.');
+        }
+
+        return $this->redirectToRoute('app_patient_messages', ['doctorId' => $doctorId]);
     }
 }

@@ -1,12 +1,18 @@
 {% block content %}
 <div class="container h-100 d-flex flex-column justify-content-center align-items-center">
-    <h2 class="mb-4 text-dark">Video Games</h2>
-    <div class="d-flex flex-column align-items-center gap-3">
-        <button class="btn game-btn" onclick="startGame('puzzle')">Puzzle Adventure</button>
-        <button class="btn game-btn" onclick="startGame('memory')">Memory Match</button>
-        <button class="btn game-btn" onclick="startGame('trivia')">Trivia Challenge</button>
-        <button class="btn game-btn" onclick="startGame('arcade')">Arcade Runner</button>
+    <h2 class="mb-4 text-dark">let's have fun ☺️​</h2>
+    <div class="d-flex flex-row flex-wrap gap-3 justify-content-center">
+    <div class="d-flex gap-3">
+        <a href="https://www.friv.com" target="_blank" class="btn game-btn">Friv</a>
+        <a href="https://www.crazygames.com" target="_blank" class="btn game-btn">CrazyGames</a>
+        <a href="https://www.poki.com" target="_blank" class="btn game-btn">Poki</a>
     </div>
+    <div class="d-flex gap-3">
+        <a href="https://www.miniclip.com" target="_blank" class="btn game-btn">Miniclip</a>
+        <a href="https://www.kongregate.com" target="_blank" class="btn game-btn">Kongregate</a>
+        <a href="https://www.agame.com" target="_blank" class="btn game-btn">Agame</a>
+    </div>
+</div>
 </div>
 
 <style>
@@ -17,11 +23,13 @@
         font-size: 1.1rem;
         font-weight: 500;
         border-radius: 8px;
-        widthroads.io/api/v2/design-system/buttons/
         width: 200px;
         box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.2);
         transition: all 0.3s ease;
         border: none;
+        text-decoration: none;
+        text-align: center;
+        display: inline-block;
     }
     .game-btn:hover {
         background-color: #b31217;
@@ -33,13 +41,4 @@
         box-shadow: 0 0 0 3px rgba(134, 29, 42, 0.3);
     }
 </style>
-
-<script>
-    function startGame(gameType) {
-        // Placeholder for game logic
-        alert(`Starting ${gameType} game!`);
-        // Implement actual game loading logic here, e.g.:
-        // window.location.href = `/games/${gameType}`;
-    }
-</script>
 {% endblock %}

@@ -1,37 +1,47 @@
-    <div style="display:flex ; align-items: center; justify-content: space-between;">
-    <!-- Edit Profile Form Section -->
-    <div style="background-color: white; border: 1px solid #ddd; border-radius: 10px; padding: 20px; width: 70%;">
-        <h3 style="margin: 0 0 20px;">Edit Profile</h3>
-        <div style="margin-bottom: 15px;">
-            <label style="display: block; margin-bottom: 5px;">Admin ID:</label>
-            <input type="text" value="1" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;" readonly>
-        </div>
-        <div style="margin-bottom: 15px;">
-            <label style="display: block; margin-bottom: 5px;">Username:</label>
-            <input type="text" value="admin" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
-        </div>
-        <div style="margin-bottom: 15px;">
-            <label style="display: block; margin-bottom: 5px;">Email Address:</label>
-            <input type="email" value="admin@gmail.com" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
-        </div>
-        <div style="margin-bottom: 15px;">
-            <label style="display: block; margin-bottom: 5px;">Gender:</label>
-            <select style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
-                <option value="Male" selected>Male</option>
-                <option value="Female">Female</option>
-            </select>
-        </div>
-        <button style="background-color: #1e5f74; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; width: 100%;">Update</button>
+<div style="display: flex; flex: 1; padding: 20px; gap: 20px;">
+    <!-- Right Section: Edit Profile Form -->
+    <div style="flex: 1; background: white; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); border-left: 4px solid #1e5f74; padding: 20px;">
+        <h3 style="margin-bottom: 20px; font-size: 18px; font-weight: bold; color: #333;">Edit Profile</h3>
+        <form method="post" action="{{ path('app_admin_update_profile') }}">
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; font-size: 14px; color: #333; margin-bottom: 5px;">Admin ID:</label>
+                <input type="text" value="{{ admin.admin_id }}" readonly style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; background: #f0f0f0;">
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; font-size: 14px; color: #333; margin-bottom: 5px;">Full Name:</label>
+                <input type="text" name="full_name" value="{{ admin.full_name }}" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px;">
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; font-size: 14px; color: #333; margin-bottom: 5px;">Username:</label>
+                <input type="text" name="username" value="{{ admin.username }}" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px;">
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; font-size: 14px; color: #333; margin-bottom: 5px;">Email Address:</label>
+                <input type="email" name="email" value="{{ admin.email }}" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px;">
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; font-size: 14px; color: #333; margin-bottom: 5px;">Gender:</label>
+                <select name="gender" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px;">
+                    <option value="Female" {% if admin.gender == 'Female' %}selected{% endif %}>Female</option>
+                    <option value="Male" {% if admin.gender == 'Male' %}selected{% endif %}>Male</option>
+                </select>
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; font-size: 14px; color: #333; margin-bottom: 5px;">Password:</label>
+                <input type="password" name="password" value="" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px;">
+            </div>
+            <button type="submit" style="padding: 10px 20px; background: #1e5f74; color: white; border: none; border-radius: 5px; font-size: 14px; cursor: pointer;">Update</button>
+        </form>
     </div>
-    
-    <!-- Sidebar Profile Section -->
-    <div style="background-color: white; border: 1px solid #ddd; border-radius: 10px; padding: 20px; width: 25%; margin-right: 20px; text-align: center;">
-        <img src="https://via.placeholder.com/100" alt="Profile Picture" style="border-radius: 50%; width: 100px; height: 100px; margin-bottom: 10px;">
-        <button style="background-color: #1e5f74; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-bottom: 20px;">Import</button>
-        <p style="margin: 5px 0;"><strong>Admin ID:</strong> 1</p>
-        <p style="margin: 5px 0;"><strong>Username:</strong> admin</p>
-        <p style="margin: 5px 0;"><strong>Email Address:</strong> admin@gmail.com</p>
-        <p style="margin: 5px 0;"><strong>Date Created:</strong> 2025-02-16</p>
+    <!-- Left Section: Profile Overview -->
+    <div style="flex: 1; background: white; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); border-left: 4px solid #1e5f74; padding: 20px; text-align: center;">
+        <img src="{{ admin.image|default('https://via.placeholder.com/150x150.png?text=Admin') }}" alt="Profile Image" style="width: 150px; height: 150px; border-radius: 50%; margin-bottom: 15px;">
+        <button style="padding: 10px 20px; background: #1e5f74; color: white; border: none; border-radius: 5px; font-size: 14px; cursor: pointer; margin-bottom: 20px;">Import</button>
+        <div style="text-align: left;">
+            <p style="margin: 5px 0; font-size: 14px; color: #333;"><strong style="font-weight: bold;">Admin ID:</strong> {{ admin.admin_id }}</p>
+            <p style="margin: 5px 0; font-size: 14px; color: #333;"><strong style="font-weight: bold;">Username:</strong> {{ admin.username }}</p>
+            <p style="margin: 5px 0; font-size: 14px; color: #333;"><strong style="font-weight: bold;">Email Address:</strong> {{ admin.email }}</p>
+            <p style="margin: 5px 0; font-size: 14px; color: #333;"><strong style="font-weight: bold;">Date Created:</strong> {{ admin.date|date('Y-m-d') }}</p>
+        </div>
     </div>
-    </div>
-
+</div>

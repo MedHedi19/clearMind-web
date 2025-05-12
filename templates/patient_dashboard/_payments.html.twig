@@ -1,0 +1,39 @@
+<div class="payments-section" style="padding: 20px;">
+    {% if payments|length > 0 %}
+        {% set latestPayment = payments[0] %}
+        {% set isPaid = full_patient.status_pay == "Paid" %}
+        <div class="payment-card" style="background: white; border-radius: 10px; padding: 20px; box-shadow: 0 0 10px rgba(0,0,0,0.1); border-left: 4px solid #861d2a; max-width: 400px; margin: 0 auto;">
+            <h3 style="font-size: 18px; font-weight: bold; color: #333; margin-bottom: 15px;">Payment Details</h3>
+            <p style="font-size: 14px; color: #333; margin: 5px 0;">
+                <strong>Total Price:</strong> ${{ latestPayment.total_price|number_format(2, '.', ',') }}
+            </p>
+            <p style="font-size: 14px; color: #333; margin: 5px 0;">
+                <strong>Total Days:</strong> {{ latestPayment.total_days }}
+            </p>
+            <p style="font-size: 14px; color: #333; margin: 5px 0;">
+                <strong>Doctor:</strong> {{ latestPayment.doctor }}
+            </p>
+            <p style="font-size: 14px; color: #333; margin: 5px 0;">
+                <strong>Checkout Date:</strong> {{ latestPayment.date_checkout|date('Y-m-d') }}
+            </p>
+            {% if isPaid %}
+                <p style="font-size: 14px; color: #333; margin: 5px 0;">
+                    <strong>Payment Due Date:</strong> {{ latestPayment.date_pay|date('Y-m-d') }}
+                </p>
+            {% endif %}
+            <div style="margin-top: 15px;">
+                {% if isPaid %}
+                    <p style="color: #28a745; font-weight: bold;">You have already paid! ✅</p>
+                {% else %}
+                    <form action="{{ path('app_process_payment', {'paymentId': latestPayment.id}) }}" method="post">
+                        <button type="submit" style="background: #861d2a; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 14px;">Pay Now</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    {% else %}
+        <div style="background: white; border-radius: 10px; padding: 20px; box-shadow: 0 0 10px rgba(0,0,0,0.1); border-left: 4px solid #861d2a; max-width: 400px; margin: 0 auto; text-align: center;">
+            <p style="color: #333; font-size: 14px;">No payment records found.</p>
+        </div>
+    {% endif %}
+</div>
