@@ -9,7 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
 class Patient
 {
 
-    #[ORM\Id]
+    #[ORM\Id] 
     #[ORM\Column(type: "integer")]
     private ?int $id = null;
     

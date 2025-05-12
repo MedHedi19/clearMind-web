@@ -22,8 +22,10 @@ class Admin
     #[ORM\Column(type: "string", length: 100)]
     private string $password;
 
-    #[ORM\Column(type: "string", length: 100)]
-    private string $full_name;
+   
+    #[ORM\Column(type: "string", length: 100, nullable: true)]
+    private ?string $full_name = null;
+    
 
     #[ORM\Column(type: "string", length: 500)]
     private string $image;
@@ -74,11 +76,11 @@ class Admin
         $this->password = $value;
     }
 
-    public function getFull_name()
+    public function getFull_name(): ?string
     {
         return $this->full_name;
     }
-
+    
     public function setFull_name($value)
     {
         $this->full_name = $value;

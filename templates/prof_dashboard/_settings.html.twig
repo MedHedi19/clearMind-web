@@ -1,0 +1,50 @@
+<body>
+    <div style="display: flex; flex: 1; padding: 20px; gap: 20px;">
+        <!-- Right Section: Edit Profile Form -->
+        <div style="flex: 1; background: white; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); border-left: 4px solid #1e5f74; padding: 20px;">
+            <h3 style="margin-bottom: 20px; font-size: 18px; font-weight: bold; color: #333;">Edit Profile</h3>
+            <form method="post" action="{{ path('app_prof_update_profile') }}" onsubmit="return confirm('Are you sure you want to update your profile?');">
+                <div style="margin-bottom: 15px;">
+                    <label>Prof ID:</label>
+                    <input type="text" value="{{ prof.prof_id }}" readonly style="width: 100%; background: #f0f0f0;">
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label>Full Name:</label>
+                    <input type="text" name="full_name" value="{{ prof.full_name }}" required>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label>Username:</label>
+                    <input type="text" name="username" value="{{ prof.username }}" required>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label>Email Address:</label>
+                    <input type="email" name="email" value="{{ prof.email }}" required>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label>Gender:</label>
+                    <select name="gender">
+                        <option value="Female" {% if prof.gender == 'Female' %}selected{% endif %}>Female</option>
+                        <option value="Male" {% if prof.gender == 'Male' %}selected{% endif %}>Male</option>
+                    </select>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label>Password:</label>
+                    <input type="password" name="password" placeholder="Leave blank to keep current password">
+                </div>
+                <button type="submit">Update</button>
+            </form>
+        </div>
+
+        <!-- Left Section: Profile Overview -->
+        <div style="flex: 1; background: white; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); border-left: 4px solid #1e5f74; padding: 20px; text-align: center;">
+            <img src="https://via.placeholder.com/150x150.png?text=Prof" alt="Profile Image" style="width: 150px; height: 150px; border-radius: 50%; margin-bottom: 15px;">
+            <button>Import</button>
+            <div style="text-align: left;">
+                <p><strong>Admin ID:</strong> {{ prof.prof_id }}</p>
+                <p><strong>Username:</strong> {{ prof.username }}</p>
+                <p><strong>Email Address:</strong> {{ prof.email }}</p>
+                <p><strong>Date Created:</strong> {{ prof.date|date('Y-m-d') }}</p>
+            </div>
+        </div>
+    </div>
+</body>

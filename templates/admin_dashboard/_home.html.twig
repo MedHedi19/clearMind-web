@@ -42,24 +42,20 @@
                     </tr>
                 </thead>
                 <tbody>
+             
+                 {% for doctor in doctors %}
                     <tr style="border-bottom: 1px solid #ddd;">
-                        <td style="padding: 10px;">DID-1</td>
-                        <td style="padding: 10px;">wwwwwwww</td>
-                        <td style="padding: 10px;">Doctor</td>
-                        <td style="padding: 10px;">Active</td>
+                        <td style="padding: 10px;">{{ doctor.doctor_id }}</td>
+                        <td style="padding: 10px;">{{ doctor.full_name }}</td>
+                        <td style="padding: 10px;">{{ doctor.specialized }}</td>
+                        <td style="padding: 10px;">{{ doctor.status }}</td>
                     </tr>
-                    <tr style="border-bottom: 1px solid #ddd;">
-                        <td style="padding: 10px;">DID-2</td>
-                        <td style="padding: 10px;">DOCTEST</td>
-                        <td style="padding: 10px;">psychologist</td>
-                        <td style="padding: 10px;">Active</td>
-                    </tr>
+                    {% else %}
                     <tr>
-                        <td style="padding: 10px;">DID-3</td>
-                        <td style="padding: 10px;">fds</td>
-                        <td style="padding: 10px;">Coach</td>
-                        <td style="padding: 10px;">Active</td>
+                        <td colspan="9" style="padding: 10px; text-align: center;">No doctors found.</td>
                     </tr>
+            {% endfor %}
+
                 </tbody>
             </table>
         </div>

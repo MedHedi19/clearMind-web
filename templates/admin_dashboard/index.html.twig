@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <title>Admin Dashboard</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <!-- Add Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <style>
         .dashboard {
             display: flex;
@@ -17,11 +19,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
-        }
-        .navbar-logo {
-            font-size: 1.5rem;
-            font-weight: bold;
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
         }
         .navbar-logo img {
             height: 40px;
@@ -42,7 +40,7 @@ box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
         .navbar-right .welcome {
             font-size: 1rem;
         }
-        .navbar-right .logout-btn {
+        .logout-btn {
             background-color: #306090;
             color: white;
             border: none;
@@ -50,17 +48,17 @@ box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
             border-radius: 5px;
             cursor: pointer;
         }
-        .navbar-right .profile {
+        .profile {
             display: flex;
             align-items: center;
             position: relative;
         }
-        .navbar-right .profile img {
+        .profile img {
             width: 40px;
             height: 40px;
             border-radius: 50%;
         }
-        .navbar-right .profile .active-dot {
+        .active-dot {
             position: absolute;
             bottom: 0;
             right: 0;
@@ -79,10 +77,16 @@ box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
             width: 250px;
             background-color: #188ba7;
             color: white;
-            padding: 1rem;
+            padding: 1.5rem;
+            border-top-right-radius: 30px;
+            border-bottom-right-radius: 30px;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
         }
         .sidebar h3 {
-            margin-bottom: 1rem;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 2rem;
+            text-transform: uppercase;
         }
         .sidebar ul {
             list-style: none;
@@ -94,13 +98,37 @@ box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
         .sidebar ul li a {
             color: white;
             text-decoration: none;
-            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+            transition: background-color 0.3s ease;
+        }
+        .sidebar ul li a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        .sidebar ul li a.active {
+            background-color: white;
+            color: #188ba7;
+            font-weight: bold;
+        }
+        .sidebar ul li a i {
+            font-size: 1.2rem;
         }
         .main-content {
             flex: 1;
             padding: 2rem;
             background-color: #f8f9fa;
             overflow-y: auto;
+            transition: opacity 0.5s ease-in-out;
+            opacity: 1;
+        }
+        .fade-out {
+            opacity: 0;
+        }
+        .fade {
+            opacity: 1;
         }
     </style>
 </head>
@@ -115,9 +143,10 @@ box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
                 <span class="date-time">{{ "now"|date("m/d/Y H:i:s") }}</span>
             </div>
             <div class="navbar-right">
-<span class="welcome">Welcome, {{ admin.full_name|default('Guest') }}</span>
-<a href="{{ path('app_admin_logout') }}">
-<button class="logout-btn">Logout</button></a>
+                <span class="welcome">Welcome, {{ admin.username|default('Guest') }}</span>
+                <a href="{{ path('app_admin_logout') }}">
+                    <button class="logout-btn">Logout</button>
+                </a>
                 <div class="profile">
                     <img src="https://via.placeholder.com/40x40.png?text=PDP" alt="Profile Picture">
                     <span class="active-dot"></span>
@@ -128,19 +157,19 @@ box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
         <div class="dashboard-content">
             <!-- Sidebar -->
             <aside class="sidebar">
-                <h3>Admin Dashboard</h3>
+                <h3>Dashboard</h3>
                 <ul>
-                    <li><a onclick="loadContent('home')" data-page="_home.html.twig">Home</a></li>
-                    <li><a onclick="loadContent('staff')" data-page="_staff.html.twig">Staff</a></li>
-                    <li><a onclick="loadContent('appointments')" data-page="_appointments.html.twig">Appointments</a></li>
-                    <li><a onclick="loadContent('patients')" data-page="_patients.html.twig">Patients</a></li>
-                    <li><a onclick="loadContent('payments')" data-page="_payments.html.twig">Payments</a></li>
-                    <li><a onclick="loadContent('settings')" data-page="_settings.html.twig">Profile Settings</a></li>
+                    <li><a onclick="loadContent('home')" data-page="_home.html.twig" class="active"><i class="fas fa-home"></i> Homepage</a></li>
+                    <li><a onclick="loadContent('staff')" data-page="_staff.html.twig"><i class="fas fa-users"></i> Staff</a></li>
+                    <li><a onclick="loadContent('appointments')" data-page="_appointments.html.twig"><i class="fas fa-calendar-alt"></i> Appointments</a></li>
+                    <li><a onclick="loadContent('patients')" data-page="_patients.html.twig"><i class="fas fa-user-injured"></i> Patients</a></li>
+                    <li><a onclick="loadContent('payments')" data-page="_payments.html.twig"><i class="fas fa-credit-card"></i> Payments</a></li>
+                    <li><a onclick="loadContent('settings')" data-page="_settings.html.twig"><i class="fas fa-cog"></i> Profile Settings</a></li>
                 </ul>
             </aside>
 
             <!-- Main -->
-            <main class="main-content" id="main-content">
+            <main class="main-content fade" id="main-content">
                 <h2>Dashboard Home</h2>
                 <p>Main content goes here based on sidebar click.</p>
             </main>
@@ -150,17 +179,49 @@ box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
     <script>
         async function loadContent(section) {
             const mainContent = document.getElementById('main-content');
-            try {
-                const response = await fetch(`/admin/adminDashboard/${section}`);
-                if (!response.ok) {
-                    throw new Error('Network response was not ok');
-                }
-                const html = await response.text();
-                mainContent.innerHTML = html;
-            } catch (error) {
-                mainContent.innerHTML = `<h2>Error</h2><p>Failed to load ${section} content: ${error.message}</p>`;
+            const sidebarLinks = document.querySelectorAll('.sidebar ul li a');
+
+            // Remove active class from all links
+            sidebarLinks.forEach(link => link.classList.remove('active'));
+
+            // Add active class to the clicked link
+            const activeLink = document.querySelector(`.sidebar ul li a[onclick="loadContent('${section}')"]`);
+            if (activeLink) {
+                activeLink.classList.add('active');
             }
+
+            // Add fade-out class
+            mainContent.classList.add('fade-out');
+
+            // Wait for animation (~300ms), then fetch content
+            setTimeout(async () => {
+                try {
+                    const response = await fetch(`/admin/adminDashboard/${section}`);
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    const html = await response.text();
+                    mainContent.innerHTML = html;
+                } catch (error) {
+                    mainContent.innerHTML = `<h2>Error</h2><p>Failed to load ${section} content: ${error.message}</p>`;
+                }
+
+                // Add fade-in
+                mainContent.classList.remove('fade-out');
+                mainContent.classList.add('fade');
+
+                // Optional: clean up fade class after animation
+                setTimeout(() => {
+                    mainContent.classList.remove('fade');
+                }, 500);
+            }, 300);
         }
+
+        // Optional: Set initial active state based on URL or default section
+        document.addEventListener('DOMContentLoaded', () => {
+            loadContent('home');
+        });
+
     </script>
 </body>
 </html>

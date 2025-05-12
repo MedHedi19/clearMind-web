@@ -1,172 +1,91 @@
-  <!-- Appointments Table Section -->
-    <div style="background-color: white; border: 1px solid #ddd; border-radius: 10px; padding: 20px; width: 100%;">
-        <h3 style="margin: 0 0 10px;">Appointments</h3>
-        <table style="width: 100%; border-collapse: collapse;">
-            <thead>
-                <tr style="background-color: #1e5f74; color: white;">
-                    <th style="padding: 10px; text-align: left;">Appointment ID</th>
-                    <th style="padding: 10px; text-align: left;">Name</th>
-                    <th style="padding: 10px; text-align: left;">Gender</th>
-                    <th style="padding: 10px; text-align: left;">Contact Number</th>
-                    <th style="padding: 10px; text-align: left;">Description</th>
-                    <th style="padding: 10px; text-align: left;">Date</th>
-                    <th style="padding: 10px; text-align: left;">Date Modify</th>
-                    <th style="padding: 10px; text-align: left;">Date Delete</th>
-                    <th style="padding: 10px; text-align: left;">Status</th>
-                    <th style="padding: 10px; text-align: left;">Action</th>
-                </tr>
-            </thead>
-            <tbody>
+<!-- Appointments Table Section -->
+<div style="background-color: white; border: 1px solid #ddd; border-radius: 10px; padding: 20px; width: 100%;">
+    <h3 style="margin: 0 0 10px;">Appointments</h3>
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="background-color: #1e5f74; color: white;">
+                <th style="padding: 10px; text-align: left;">Appointment ID</th>
+                <th style="padding: 10px; text-align: left;">Name</th>
+                <th style="padding: 10px; text-align: left;">Gender</th>
+                <th style="padding: 10px; text-align: left;">Contact Number</th>
+                <th style="padding: 10px; text-align: left;">Description</th>
+                <th style="padding: 10px; text-align: left;">Date</th>
+                <th style="padding: 10px; text-align: left;">Date Modify</th>
+                <th style="padding: 10px; text-align: left;">Date Delete</th>
+                <th style="padding: 10px; text-align: left;">Status</th>
+                <th style="padding: 10px; text-align: left;">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for appointment in appointments %}
                 <tr style="border-bottom: 1px solid #ddd;">
-                    <td style="padding: 10px;">1</td>
-                    <td style="padding: 10px;">test</td>
-                    <td style="padding: 10px;">male</td>
-                    <td style="padding: 10px;">4444444444444444</td>
-                    <td style="padding: 10px;">testtttttttt</td>
-                    <td style="padding: 10px;">2025-02-20</td>
-                    <td style="padding: 10px;"></td>
-                    <td style="padding: 10px;"></td>
-                    <td style="padding: 10px;">Active</td>
-                    <td style="padding: 10px;">
-                        <button style="background-color: #1e5f74; color: white; border: none; padding: 5px 10px; border-radius: 5px; margin-right: 5px; cursor: pointer;">Edit</button>
-                        <button style="background-color: #1e5f74; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer;">Delete</button>
-                    </td>
-                </tr>
-                <tr style="border-bottom: 1px solid #ddd;">
-                    <td style="padding: 10px;">2</td>
-                    <td style="padding: 10px;">BHJU</td>
-                    <td style="padding: 10px;">Female</td>
-                    <td style="padding: 10px;">346576878</td>
-                    <td style="padding: 10px;">TRDJFKG</td>
-                    <td style="padding: 10px;">2025-02-19</td>
-                    <td style="padding: 10px;"></td>
-                    <td style="padding: 10px;"></td>
-                    <td style="padding: 10px;">Inactive</td>
-                    <td style="padding: 10px;">
-                        <button style="background-color: #1e5f74; color: white; border: none; padding: 5px 10px; border-radius: 5px; margin-right: 5px; cursor: pointer;">Edit</button>
-                        <button style="background-color: #1e5f74; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer;">Delete</button>
-                    </td>
-                </tr>
-                <tr style="border-bottom: 1px solid #ddd;">
-                    <td style="padding: 10px;">3</td>
-                    <td style="padding: 10px;">BHJU</td>
-                    <td style="padding: 10px;">Female</td>
-                    <td style="padding: 10px;">346576878</td>
-                    <td style="padding: 10px;">TRDJFKG</td>
-                    <td style="padding: 10px;">2025-02-19</td>
-                    <td style="padding: 10px;">2025-02-19</td>
-                    <td style="padding: 10px;"></td>
-                    <td style="padding: 10px;">Confirm</td>
-                    <td style="padding: 10px;">
-                        <button style="background-color: #1e5f74; color: white; border: none; padding: 5px 10px; border-radius: 5px; margin-right: 5px; cursor: pointer;">Edit</button>
-                        <button style="background-color: #1e5f74; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer;">Delete</button>
-                    </td>
-                </tr>
-                <tr style="border-bottom: 1px solid #ddd;">
-                    <td style="padding: 10px;">4</td>
-                    <td style="padding: 10px;">BHJU</td>
-                    <td style="padding: 10px;">Female</td>
-                    <td style="padding: 10px;">346576878</td>
-                    <td style="padding: 10px;">TRDJFKG</td>
-                    <td style="padding: 10px;">2025-02-19</td>
-                    <td style="padding: 10px;"></td>
-                    <td style="padding: 10px;"></td>
-                    <td style="padding: 10px;">Inactive</td>
-                    <td style="padding: 10px;">
-                        <button style="background-color: #1e5f74; color: white; border: none; padding: 5px 10px; border-radius: 5px; margin-right: 5px; cursor: pointer;">Edit</button>
-                        <button style="background-color: #1e5f74; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer;">Delete</button>
-                    </td>
-                </tr>
-                <tr style="border-bottom: 1px solid #ddd;">
-                    <td style="padding: 10px;">5</td>
-                    <td style="padding: 10px;">BHJU</td>
-                    <td style="padding: 10px;">Female</td>
-                    <td style="padding: 10px;">346576878</td>
-                    <td style="padding: 10px;">TRDJFKG</td>
-                    <td style="padding: 10px;">2025-02-19</td>
-                    <td style="padding: 10px;">2025-02-19</td>
-                    <td style="padding: 10px;"></td>
-                    <td style="padding: 10px;">Inactive</td>
-                    <td style="padding: 10px;">
-                        <button style="background-color: #1e5f74; color: white; border: none; padding: 5px 10px; border-radius: 5px; margin-right: 5px; cursor: pointer;">Edit</button>
-                        <button style="background-color: #1e5f74; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer;">Delete</button>
-                    </td>
-                </tr>
-                <tr style="border-bottom: 1px solid #ddd;">
-                    <td style="padding: 10px;">6</td>
-                    <td style="padding: 10px;">FEFZE</td>
-                    <td style="padding: 10px;">Female</td>
-                    <td style="padding: 10px;">53412334</td>
-                    <td style="padding: 10px;">dzdz</td>
-                    <td style="padding: 10px;">2025-02-22</td>
-                    <td style="padding: 10px;"></td>
-                    <td style="padding: 10px;"></td>
-                    <td style="padding: 10px;">Active</td>
-                    <td style="padding: 10px;">
-                        <button style="background-color: #1e5f74; color: white; border: none; padding: 5px 10px; border-radius: 5px; margin-right: 5px; cursor: pointer;">Edit</button>
-                        <button style="background-color: #1e5f74; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer;">Delete</button>
-                    </td>
-                </tr>
-                <tr style="border-bottom: 1px solid #ddd;">
-                    <td style="padding: 10px;">7</td>
-                    <td style="padding: 10px;">sdhfhgkl</td>
-                    <td style="padding: 10px;">Female</td>
-                    <td style="padding: 10px;">234567</td>
-                    <td style="padding: 10px;">dzad</td>
-                    <td style="padding: 10px;">2026-02-26</td>
-                    <td style="padding: 10px;"></td>
-                    <td style="padding: 10px;"></td>
-                    <td style="padding: 10px;">Active</td>
-                    <td style="padding: 10px;">
-                        <button style="background-color: #1e5f74; color: white; border: none; padding: 5px 10px; border-radius: 5px; margin-right: 5px; cursor: pointer;">Edit</button>
-                        <button style="background-color: #1e5f74; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer;">Delete</button>
-                    </td>
-                </tr>
-                <tr style="border-bottom: 1px solid #ddd;">
-                    <td style="padding: 10px;">8</td>
-                    <td style="padding: 10px;">sghfhgkl</td>
-                    <td style="padding: 10px;">Female</td>
-                    <td style="padding: 10px;">234567</td>
-                    <td style="padding: 10px;">FJK</td>
-                    <td style="padding: 10px;">2025-03-21</td>
-                    <td style="padding: 10px;"></td>
-                    <td style="padding: 10px;"></td>
-                    <td style="padding: 10px;">Active</td>
-                    <td style="padding: 10px;">
-                        <button style="background-color: #1e5f74; color: white; border: none; padding: 5px 10px; border-radius: 5px; margin-right: 5px; cursor: pointer;">Edit</button>
-                        <button style="background-color: #1e5f74; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer;">Delete</button>
-                    </td>
-                </tr>
-                <tr style="border-bottom: 1px solid #ddd;">
-                    <td style="padding: 10px;">9</td>
-                    <td style="padding: 10px;">sdhfhgkl</td>
-                    <td style="padding: 10px;">Female</td>
-                    <td style="padding: 10px;">234567</td>
-                    <td style="padding: 10px;">dfg</td>
-                    <td style="padding: 10px;">2025-03-29</td>
-                    <td style="padding: 10px;"></td>
-                    <td style="padding: 10px;"></td>
-                    <td style="padding: 10px;">Active</td>
-                    <td style="padding: 10px;">
-                        <button style="background-color: #1e5f74; color: white; border: none; padding: 5px 10px; border-radius: 5px; margin-right: 5px; cursor: pointer;">Edit</button>
-                        <button style="background-color: #1e5f74; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer;">Delete</button>
-                    </td>
-                </tr>
-                <tr style="border-bottom: 1px solid #ddd;">
-                    <td style="padding: 10px;">10</td>
-                    <td style="padding: 10px;">eazdh</td>
-                    <td style="padding: 10px;">Male</td>
-                    <td style="padding: 10px;">55432</td>
-                    <td style="padding: 10px;">dfg</td>
-                    <td style="padding: 10px;">2025-02-27</td>
-                    <td style="padding: 10px;"></td>
-                    <td style="padding: 10px;"></td>
-                    <td style="padding: 10px;">Active</td>
-                    <td style="padding: 10px;">
-                        <button style="background-color: #1e5f74; color: white; border: none; padding: 5px 10px; border-radius: 5px; margin-right: 5px; cursor: pointer;">Edit</button>
-                        <button style="background-color: #1e5f74; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer;">Delete</button>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+                    <td style="padding: 10px;">{{ appointment.appointment_id }}</td>
+                    <td style="padding: 10px;">{{ appointment.name }}</td>
+                    <td style="padding: 10px;">{{ appointment.gender }}</td>
+                    <td style="padding: 10px;">{{ appointment.mobile_number }}</td>
+                    <td style="padding: 10px;">{{ appointment.description }}</td>
+                    <td style="padding: 10px;">{{ appointment.date|date('Y-m-d') }}</td>
+                    <td style="padding: 10px;">{{ appointment.date_modify|date('Y-m-d') }}</td>
+                    <td style="padding: 10px;">{{ appointment.date_delete ? appointment.date_delete|date('Y-m-d') : '' }}</td>
+                    <td style="padding: 10px;">{{ appointment.status }}</td>
+<td>
+<!-- Bouton Edit -->
+<button onclick="document.getElementById('editModal').style.display = 'block';"
+        style="background-color: #1e5f74; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer;">
+    Edit
+</button>
+
+<!-- Modale flottante -->
+<div id="editModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+     background-color: rgba(0,0,0,0.5); z-index: 999;">
+    <div style="background: white; width: 400px; margin: 10% auto; padding: 20px; border-radius: 10px; position: relative;">
+        <!-- Bouton fermer -->
+        <span onclick="document.getElementById('editModal').style.display = 'none';"
+              style="position: absolute; top: 10px; right: 15px; cursor: pointer; font-size: 22px;">&times;</span>
+
+        <h3 style="text-align: center; color: #1e5f74;">Edit Appointment</h3>
+
+        <form method="post" action="{{ path('app_appointment_edit', { id: appointment.appointment_id }) }}">
+            <input type="text" name="name" value="{{ appointment.name }}" placeholder="Name" required><br><br>
+            <input type="text" name="gender" value="{{ appointment.gender }}" placeholder="Gender" required><br><br>
+            <input type="text" name="mobile_number" value="{{ appointment.mobile_number }}" placeholder="Mobile Number" required><br><br>
+            <textarea name="description" placeholder="Description" required>{{ appointment.description }}</textarea><br><br>
+            <select name="status">
+                <option value="pending" {% if appointment.status == 'pending' %}selected{% endif %}>Pending</option>
+                <option value="confirmed" {% if appointment.status == 'confirmed' %}selected{% endif %}>Confirmed</option>
+                <option value="cancelled" {% if appointment.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+            </select><br><br>
+            <button type="submit" style="background-color: #1e5f74; color: white; padding: 8px 16px; border: none; border-radius: 5px;">
+                Save
+            </button>
+        </form>
     </div>
+</div>
+
+   
+
+
+
+<!-- Delete form -->
+<form method="post"
+      action="{{ path('app_appointment_delete', { id: appointment.id }) }}"
+      onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce rendez-vous ?');"
+      style="display:inline;">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ appointment.id) }}">
+    <button style="background-color: #1e5f74; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer;">
+        Delete
+    </button>
+</form>
+
+
+
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="10" style="padding: 10px; text-align: center;">No appointments found.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
