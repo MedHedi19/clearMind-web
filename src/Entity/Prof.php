@@ -123,5 +123,3 @@ public function getProf_id()
         $this->date = $value;
     }
 }
-
-
