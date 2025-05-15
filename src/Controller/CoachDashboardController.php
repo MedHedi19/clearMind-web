@@ -13,14 +13,18 @@ use App\Entity\Patient;
 use App\Entity\Program;
 use App\Entity\Task;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\HttpFoundation\File\Exception\FileException;
 
 final class CoachDashboardController extends AbstractController
 {
     private $logger;
+    private $entityManager;
 
-    public function __construct(LoggerInterface $logger)
+    public function __construct(LoggerInterface $logger, EntityManagerInterface $entityManager)
     {
         $this->logger = $logger;
+                $this->entityManager = $entityManager;
+
     }
 
     #[Route('/coach/coachDashboard', name: 'app_coach_dashboard')]
@@ -98,13 +102,13 @@ final class CoachDashboardController extends AbstractController
         $password = $request->request->get('password');
 
         if ($fullName !== null) {
-            $coach->setFullName($fullName);
+            $coach->setFull_Name($fullName);
         }
         if ($email !== null) {
             $coach->setEmail($email);
         }
         if ($mobileNumber !== null) {
-            $coach->setMobileNumber($mobileNumber);
+            $coach->setMobile_Number($mobileNumber);
         }
         if ($gender !== null) {
             $coach->setGender($gender);
@@ -125,10 +129,10 @@ final class CoachDashboardController extends AbstractController
 
         $session->set('coach', [
             'id' => $coach->getId(),
-            'coach_id' => $coach->getCoachId(),
-            'full_name' => $coach->getFullName(),
+            'coach_id' => $coach->getCoach_Id(),
+            'full_name' => $coach->getFull_Name(),
             'email' => $coach->getEmail(),
-            'mobile_number' => $coach->getMobileNumber(),
+            'mobile_number' => $coach->getMobile_Number(),
         ]);
 
         return $this->redirectToRoute('app_coach_dashboard_section', ['section' => 'settings']);
@@ -190,5 +194,71 @@ $tasks = $request->request->get('tasks') ?? [];
             $this->logger->error('Failed to create program for patient ID ' . $patientId . ': ' . $e->getMessage());
             return $this->json(['success' => false, 'message' => 'Failed to create program'], 500);
         }
+    }
+     #[Route('/coach/uploadphoto', name: 'app_coach_upload_photo', methods: ['POST'])]
+    public function uploadPhoto(Request $request, SessionInterface $session, EntityManagerInterface $em): Response
+    {
+        $coachData = $session->get('coach', []);
+        if (!$coachData || !isset($coachData['coach_id'])) {
+            $this->logger->warning('No coach data in session, redirecting to login');
+            return $this->redirectToRoute('app_coach_login');
+        }
+
+        $coach = $em->getRepository(Coach::class)->findOneBy(['coach_id' => $coachData['coach_id']]);
+        if (!$coach) {
+            $this->logger->error('Coach ID ' . $coachData['coach_id'] . ' not found');
+            return $this->redirectToRoute('app_coach_login');
+        }
+
+        $file = $request->files->get('photo');
+        if (!$file) {
+            $this->logger->warning('No file uploaded for coach ID ' . $coachData['coach_id']);
+            return $this->render('coach_dashboard/_settings.html.twig', [
+                'coach' => $coach,
+                'patients' => [],
+                'error' => 'No file uploaded.',
+            ]);
+        }
+
+        if (!$file->isValid() || !in_array($file->getMimeType(), ['image/jpeg', 'image/png', 'image/gif'])) {
+            $this->logger->warning('Invalid file type uploaded for coach ID ' . $coachData['coach_id']);
+            return $this->render('coach_dashboard/_settings.html.twig', [
+                'coach' => $coach,
+                'patients' => [],
+                'error' => 'Invalid file type. Only JPEG, PNG, and GIF are allowed.',
+            ]);
+        }
+
+        try {
+            $fileName = md5(uniqid()) . '.' . $file->guessExtension();
+            $file->move(
+                $this->getParameter('kernel.project_dir') . '/public/uploads/coach_photos',
+                $fileName
+            );
+
+            $coach->setImage('/uploads/coach_photos/' . $fileName);
+            $em->persist($coach);
+            $em->flush();
+
+            $session->set('coach', [
+                'id' => $coach->getId(),
+                'coach_id' => $coach->getCoach_id(),
+                'full_name' => $coach->getFull_name(),
+                'email' => $coach->getEmail(),
+                'mobile_number' => $coach->getMobile_number(),
+                'image' => $coach->getImage(),
+            ]);
+
+            $this->logger->info('Photo uploaded successfully for coach ID ' . $coachData['coach_id']);
+        } catch (FileException $e) {
+            $this->logger->error('Failed to upload photo for coach ID ' . $coachData['coach_id'] . ': ' . $e->getMessage());
+            return $this->render('coach_dashboard/_settings.html.twig', [
+                'coach' => $coach,
+                'patients' => [],
+                'error' => 'Failed to upload photo.',
+            ]);
+        }
+
+        return $this->redirectToRoute('app_coach_dashboard_section', ['section' => 'settings']);
     }
 }

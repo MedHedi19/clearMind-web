@@ -1,76 +1,6 @@
-{% extends 'base.html.twig' %}
-
 {% block body %}
-{% block javascripts %}
-<script>
-    let taskCount = 0;
-
-    function openCreateProgramModal(patientId, patientName) {
-        document.getElementById('modalPatientId').value = patientId;
-        document.getElementById('modalPatientName').textContent = patientName;
-        document.getElementById('program_name').value = '';
-        document.getElementById('program_description').value = '';
-        document.getElementById('taskList').innerHTML = '';
-        taskCount = 0;
-        document.getElementById('createProgramModal').style.display = 'block';
-    }
-
-    function closeCreateProgramModal() {
-        document.getElementById('createProgramModal').style.display = 'none';
-    }
-
-    function addTask() {
-        const taskInput = document.getElementById('newTaskInput');
-        const taskDescription = taskInput.value.trim();
-        if (taskDescription === '') {
-            alert('Please enter a task description.');
-            return;
-        }
-
-        taskCount++;
-        const taskDiv = document.createElement('div');
-        taskDiv.style.marginBottom = '5px';
-        taskDiv.innerHTML = `
-            <input type="hidden" name="tasks[${taskCount}][description]" value="${taskDescription}">
-            <span>${taskCount}. ${taskDescription}</span>
-            <button type="button" onclick="this.parentElement.remove()" style="margin-left: 10px; background-color: #ff4444; color: white; border: none; padding: 2px 8px; border-radius: 3px; cursor: pointer;">Remove</button>
-        `;
-        document.getElementById('taskList').appendChild(taskDiv);
-        taskInput.value = '';
-        taskInput.focus();
-    }
-
-    function viewProgress(patientId) {
-        // Placeholder for view progress functionality
-        alert('View progress for patient ID: ' + patientId);
-    }
-
-    // Handle form submission via AJAX
-    document.getElementById('createProgramForm').addEventListener('submit', function(event) {
-        event.preventDefault();
-        const formData = new FormData(this);
-        
-        fetch('{{ path('app_coach_program_create') }}', {
-            method: 'POST',
-            body: formData
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                alert('Program created successfully.');
-                closeCreateProgramModal();
-            } else {
-                alert('Failed to create program: ' + data.message);
-            }
-        })
-        .catch(error => {
-            console.error('Error:', error);
-            alert('An error occurred while creating the program.');
-        });
-    });
-</script>
-{% endblock %}
 <div style="background-color: white; border: 1px solid #ddd; border-radius: 10px; padding: 20px; width: 100%;">
+  
     <h3 style="margin: 0 0 10px;">Patients</h3>
     <table style="width: 100%; border-collapse: collapse;">
         <thead>
@@ -79,7 +9,7 @@
                 <th style="padding: 10px; text-align: left;">Name</th>
                 <th style="padding: 10px; text-align: left;">Gender</th>
                 <th style="padding: 10px; text-align: left;">Contact Number</th>
-                                <th style="padding: 10px; text-align: left;">Date</th>
+                <th style="padding: 10px; text-align: left;">Date</th>
                 <th style="padding: 10px; text-align: left;">Action</th>
             </tr>
         </thead>
@@ -92,13 +22,13 @@
                     <td style="padding: 10px;">{{ patient.mobile_number }}</td>
                     <td style="padding: 10px;">{{ patient.date ? patient.date|date('Y-m-d') : '' }}</td>
                     <td style="padding: 10px; justify-content: center; display: flex; gap: 5px;">
-                        <button style="background-color: #1e5f74; color: white; border: none; padding: 5px 10px; border-radius: 5px; margin-right: 5px; cursor: pointer;" onclick="openCreateProgramModal('{{ patient.id }}', '{{ patient.full_name|escape('js') }}')">Create New Program</button>
+                        <button style="background-color: #1e5f74; color: white; border: none; padding: 5px 10px; border-radius: 5px; margin-right: 5px; cursor: pointer;" data-patient-id="{{ patient.id }}" data-patient-name="{{ patient.full_name|escape('js') }}">Create New Program</button>
                         <button style="background-color: #1e5f74; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer;" onclick="viewProgress('{{ patient.id }}')">View Progress</button>
                     </td>
                 </tr>
             {% else %}
                 <tr>
-                    <td colspan="9" style="padding: 10px; text-align: center;">No patients found.</td>
+                    <td colspan="6" style="padding: 10px; text-align: center;">No patients found.</td>
                 </tr>
             {% endfor %}
         </tbody>
@@ -109,7 +39,7 @@
 <div id="createProgramModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); z-index: 1000;">
     <div style="background-color: white; width: 500px; margin: 100px auto; padding: 20px; border-radius: 10px;">
         <h3>Create Program for <span id="modalPatientName"></span></h3>
-        <form id="createProgramForm" method="post">
+        <form id="createProgramForm" method="post" action="{{ path('app_coach_program_create') }}">
             <input type="hidden" name="patient_id" id="modalPatientId">
             <div style="margin-bottom: 15px;">
                 <label for="program_name">Program Name</label>
@@ -136,5 +66,4 @@
         </form>
     </div>
 </div>
-
 {% endblock %}
