@@ -20,27 +20,46 @@ use Stripe\Checkout\Session;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Psr\Http\Client\ClientInterface;
+use Symfony\Component\HttpFoundation\File\Exception\FileException;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
+
 final class PatientDashboardController extends AbstractController
 {
-    private $logger;
+      private $logger;
+    private $httpClient;
 
-    public function __construct(LoggerInterface $logger)
+    public function __construct(LoggerInterface $logger, HttpClientInterface $httpClient)
     {
         $this->logger = $logger;
+        $this->httpClient = $httpClient;
     }
 
     #[Route('/patient/patientDashboard', name: 'app_patient_dashboard')]
-    public function dashboard(SessionInterface $session): Response
+     public function dashboard(SessionInterface $session, EntityManagerInterface $em): Response
     {
-        $patient = $session->get('patient', []);
-
-        if (!$patient) {
+        $patientData = $session->get('patient', []);
+        if (!$patientData || !isset($patientData['patient_id'])) {
             $this->logger->warning('No patient data in session, redirecting to login');
             return $this->redirectToRoute('app_patient_login');
         }
 
+        $patient = $em->getRepository(Patient::class)->findOneBy(['patient_id' => $patientData['patient_id']]);
+        if (!$patient) {
+            $this->logger->warning('Patient ID ' . $patientData['patient_id'] . ' not found');
+            return $this->redirectToRoute('app_patient_login');
+        }
+
         return $this->render('patient_dashboard/index.html.twig', [
-            'patient' => $patient,
+            'patient' => [
+                'id' => $patient->getId(),
+                'patient_id' => $patient->getPatient_id(),
+                'full_name' => $patient->getFull_name(),
+                'mobile_number' => $patient->getMobile_number(),
+                'gender' => $patient->getGender(),
+                'address' => $patient->getAddress(),
+                'image' => $patient->getImage() ?: 'https://placehold.co/40x40?text=PDP',
+                'date' => $patient->getDate() ? $patient->getDate()->format('Y-m-d') : null,
+            ],
         ]);
     }
 
@@ -130,6 +149,96 @@ final class PatientDashboardController extends AbstractController
             'chatbot_response' => $chatbotResponse,
         ]);
     }
+
+ #[Route('/patient/uploadphoto', name: 'app_patient_upload_photo', methods: ['POST'])]
+    public function uploadPhoto(Request $request, SessionInterface $session, EntityManagerInterface $em): Response
+    {
+        $patientData = $session->get('patient', []);
+        if (!$patientData || !isset($patientData['patient_id'])) {
+            $this->logger->warning('No patient data in session, redirecting to login');
+            return $this->redirectToRoute('app_patient_login');
+        }
+
+        $patient = $em->getRepository(Patient::class)->findOneBy(['patient_id' => $patientData['patient_id']]);
+        if (!$patient) {
+            $this->logger->error('Patient ID ' . $patientData['patient_id'] . ' not found');
+            return $this->redirectToRoute('app_patient_login');
+        }
+
+        $file = $request->files->get('photo');
+        if (!$file) {
+            $this->logger->warning('No file uploaded for patient ID ' . $patientData['patient_id']);
+            return $this->render('patient_dashboard/_settings.html.twig', [
+                'patient' => [
+                    'id' => $patient->getId(),
+                    'patient_id' => $patient->getPatient_id(),
+                    'full_name' => $patient->getFull_name(),
+                    'mobile_number' => $patient->getMobile_number(),
+                    'gender' => $patient->getGender(),
+                    'address' => $patient->getAddress(),
+                    'image' => $patient->getImage() ?: 'https://placehold.co/40x40?text=PDP',
+                ],
+                'error' => 'No file uploaded.',
+            ]);
+        }
+
+        if (!$file->isValid() || !in_array($file->getMimeType(), ['image/jpeg', 'image/png', 'image/gif'])) {
+            $this->logger->warning('Invalid file type uploaded for patient ID ' . $patientData['patient_id']);
+            return $this->render('patient_dashboard/_settings.html.twig', [
+                'patient' => [
+                    'id' => $patient->getId(),
+                    'patient_id' => $patient->getPatient_id(),
+                    'full_name' => $patient->getFull_name(),
+                    'mobile_number' => $patient->getMobile_number(),
+                    'gender' => $patient->getGender(),
+                    'address' => $patient->getAddress(),
+                    'image' => $patient->getImage() ?: 'https://placehold.co/40x40?text=PDP',
+                ],
+                'error' => 'Invalid file type. Only JPEG, PNG, and GIF are allowed.',
+            ]);
+        }
+
+        try {
+            $fileName = md5(uniqid()) . '.' . $file->guessExtension();
+            $file->move(
+                $this->getParameter('kernel.project_dir') . '/public/uploads/patient_photos',
+                $fileName
+            );
+
+            $patient->setImage('/uploads/patient_photos/' . $fileName);
+            $em->persist($patient);
+            $em->flush();
+
+            $session->set('patient', [
+                'id' => $patient->getId(),
+                'patient_id' => $patient->getPatient_id(),
+                'full_name' => $patient->getFull_name(),
+                'mobile_number' => $patient->getMobile_number(),
+                'gender' => $patient->getGender(),
+                'address' => $patient->getAddress(),
+                'image' => $patient->getImage(),
+            ]);
+
+            $this->logger->info('Photo uploaded successfully for patient ID ' . $patientData['patient_id']);
+        } catch (FileException $e) {
+            $this->logger->error('Failed to upload photo for patient ID ' . $patientData['patient_id'] . ': ' . $e->getMessage());
+            return $this->render('patient_dashboard/_settings.html.twig', [
+                'patient' => [
+                    'id' => $patient->getId(),
+                    'patient_id' => $patient->getPatient_id(),
+                    'full_name' => $patient->getFull_name(),
+                    'mobile_number' => $patient->getMobile_number(),
+                    'gender' => $patient->getGender(),
+                    'address' => $patient->getAddress(),
+                    'image' => $patient->getImage() ?: 'https://placehold.co/40x40?text=PDP',
+                ],
+                'error' => 'Failed to upload photo.',
+            ]);
+        }
+
+        return $this->redirectToRoute('app_patient_dashboard_section', ['section' => 'settings']);
+    }
+
 
     #[Route('/patient/process-payment/{paymentId}', name: 'app_process_payment', methods: ['POST'])]
     public function processPayment(int $paymentId, Request $request, EntityManagerInterface $em, SessionInterface $session): Response
@@ -356,26 +465,89 @@ final class PatientDashboardController extends AbstractController
 
         return $this->redirectToRoute('app_patient_dashboard_section', ['section' => 'appointments']);
     }
+
+    #[Route('/patient/patientDashboard/chatbot/stream', name: 'app_chatbot_stream', methods: ['GET', 'POST'])]
+    public function streamChatbot(Request $request): StreamedResponse
+    {
+        $userInput = $request->request->get('user_input');
+        if (!$userInput && $request->getMethod() === 'POST') {
+            return new StreamedResponse(function () {
+                echo "data: " . json_encode(['response' => 'Veuillez entrer une requête.']) . "\n\n";
+                flush();
+            }, 200, ['Content-Type' => 'text/event-stream']);
+        }
+
+        return new StreamedResponse(function () use ($userInput) {
+            $ollamaApiUrl = $_ENV['OLLAMA_API_URL'] ?? 'http://127.0.0.1:11435/api/generate';
+            $guidance = 'ne reponds qu\'aux questions médicales : ';
+            $payload = ['model' => 'llama3.2', 'prompt' => $guidance . $userInput, 'stream' => true];
+
+            try {
+                $response = $this->httpClient->request('POST', $ollamaApiUrl, [
+                    'json' => $payload,
+                    'stream' => true,
+                ]);
+
+                $fullResponse = '';
+                foreach ($this->httpClient->stream($response) as $chunk) {
+                    $line = trim($chunk->getContent());
+                    if ($line) {
+                        $json = json_decode($line, true);
+                        if (isset($json['response'])) {
+                            $partialResponse = $json['response'];
+                            if (strpos($partialResponse, '<think>') === false && strpos($partialResponse, '</think>') === false) {
+                                $fullResponse .= $partialResponse;
+                                echo "data: " . json_encode(['response' => $partialResponse]) . "\n\n";
+                                flush();
+                            }
+                        }
+                        if (isset($json['done']) && $json['done']) {
+                            echo "data: " . json_encode(['done' => true]) . "\n\n";
+                            flush();
+                            break;
+                        }
+                    }
+                }
+
+                if (!$fullResponse) {
+                    echo "data: " . json_encode(['response' => 'Aucune réponse valide reçue.']) . "\n\n";
+                    flush();
+                }
+            } catch (\Exception $e) {
+                $this->logger->error('Ollama API streaming failed: ' . $e->getMessage());
+                echo "data: " . json_encode(['response' => 'Erreur de connexion à l\'API Ollama: ' . $e->getMessage()]) . "\n\n";
+                flush();
+            }
+            echo "event: close\n\n";
+            flush();
+        }, 200, [
+            'Content-Type' => 'text/event-stream',
+            'Cache-Control' => 'no-cache',
+            'Connection' => 'keep-alive',
+        ]);
+    }
+
     private function getOllamaResponse(string $userInput): ?string
     {
-        $client = new Client();
-        $ollamaApiUrl = 'http://127.0.0.1:11434/api/generate';
+        $ollamaApiUrl = $_ENV['OLLAMA_API_URL'] ?? 'http://127.0.0.1:11435/api/generate';
         $guidance = 'ne reponds qu\'aux questions médicales : ';
         $payload = [
             'model' => 'llama3.2',
             'prompt' => $guidance . $userInput,
+            'stream' => false,
         ];
 
         try {
-            $response = $client->post($ollamaApiUrl, [
-                'headers' => ['Content-Type' => 'application/json'],
+            $response = $this->httpClient->request('POST', $ollamaApiUrl, [
                 'json' => $payload,
-                'stream' => true,
             ]);
 
             $fullResponse = '';
-            foreach ($client->stream($response) as $data) {
-                $line = trim((string)$data);
+            $body = $response->getContent();
+            $lines = explode("\n", $body);
+
+            foreach ($lines as $line) {
+                $line = trim($line);
                 if ($line) {
                     $json = json_decode($line, true);
                     if (isset($json['response'])) {
@@ -396,78 +568,6 @@ final class PatientDashboardController extends AbstractController
             return 'Erreur de connexion à l\'API Ollama.';
         }
     }
-
-    #[Route('/patient/patientDashboard/chatbot/stream', name: 'app_chatbot_stream', methods: ['GET', 'POST'])]
-    public function streamChatbot(Request $request, ClientInterface $client): StreamedResponse
-    {
-        $userInput = $request->request->get('user_input');
-        if (!$userInput && $request->getMethod() === 'POST') {
-            return new StreamedResponse(function () {
-                echo "data: " . json_encode(['response' => 'Veuillez entrer une requête.']) . "\n\n";
-                flush();
-            }, 200, ['Content-Type' => 'text/event-stream']);
-        }
-
-        return new StreamedResponse(function () use ($userInput, $client) {
-            $ollamaApiUrl = $_ENV['OLLAMA_API_URL'] ?? 'http://127.0.0.1:11434/api/generate';
-            $guidance = 'ne reponds qu\'aux questions médicales : ';
-            $payload = ['model' => 'llama3.2', 'prompt' => $guidance . $userInput];
-
-            try {
-                // Create a PSR-17 request factory (needed for PSR-18)
-                $requestFactory = new \Http\Factory\Guzzle\RequestFactory();
-                $streamFactory = new \Http\Factory\Guzzle\StreamFactory();
-
-                // Build the HTTP request
-                $request = $requestFactory->createRequest('POST', $ollamaApiUrl)
-                    ->withHeader('Content-Type', 'application/json')
-                    ->withBody($streamFactory->createStream(json_encode($payload)));
-
-                // Send the request
-                $response = $client->sendRequest($request);
-
-                if ($response->getStatusCode() !== 200) {
-                    throw new \Exception('Ollama API returned status: ' . $response->getStatusCode());
-                }
-
-                $fullResponse = '';
-                $body = $response->getBody();
-                $lines = explode("\n", (string)$body);
-
-                foreach ($lines as $line) {
-                    $line = trim($line);
-                    if ($line) {
-                        $json = json_decode($line, true);
-                        if (isset($json['response'])) {
-                            $partialResponse = $json['response'];
-                            if (strpos($partialResponse, '<think>') === false && strpos($partialResponse, '</think>') === false) {
-                                $fullResponse .= $partialResponse;
-                                echo "data: " . json_encode(['response' => $partialResponse]) . "\n\n";
-                                flush();
-                            }
-                        }
-                        if (isset($json['done']) && $json['done']) {
-                            break;
-                        }
-                    }
-                }
-
-                if (!$fullResponse) {
-                    echo "data: " . json_encode(['response' => 'Aucune réponse valide reçue.']) . "\n\n";
-                    flush();
-                }
-            } catch (\Exception $e) {
-                $this->logger->error('Ollama API streaming failed: ' . $e->getMessage());
-                echo "data: " . json_encode(['response' => 'Erreur de connexion à l\'API Ollama: ' . $e->getMessage()]) . "\n\n";
-                flush();
-            }
-        }, 200, [
-            'Content-Type' => 'text/event-stream',
-            'Cache-Control' => 'no-cache',
-            'Connection' => 'keep-alive',
-        ]);
-    }
-
     #[Route('/patient/patientDashboard/send-message', name: 'app_patient_send_message', methods: ['POST'])]
     public function sendMessage(Request $request, SessionInterface $session, EntityManagerInterface $em): Response
     {

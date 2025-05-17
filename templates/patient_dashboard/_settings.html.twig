@@ -37,13 +37,16 @@
 </div>
     <!-- Left Section: Profile Overview -->
     <div style="flex: 1; background: white; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); border-left: 4px solid #861d2a; padding: 20px; text-align: center;">
-        <img src="https://via.placeholder.com/150x150.png?text=MAFIA" alt="Profile Image" style="width: 150px; height: 150px; border-radius: 50%; margin-bottom: 15px;">
-        <button style="padding: 10px 20px; background: #861d2a; color: white; border: none; border-radius: 5px; font-size: 14px; cursor: pointer; margin-bottom: 20px;">Import</button>
+        <img src="{{ full_patient.image }}" alt="Profile Image" style="width: 150px; height: 150px; border-radius: 50%; margin-bottom: 15px;">
+        <form method="post" action="{{ path('app_patient_upload_photo') }}" enctype="multipart/form-data">
+            <input type="file" name="photo" accept="image/*" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; margin-bottom: 15px;">
+            <button type="submit" style="padding: 10px 20px; background: #861d2a; color: white; border: none; border-radius: 5px; font-size: 14px; cursor: pointer;">Upload Photo</button>
+        </form>
         <div style="text-align: left;">
     <p style="margin: 5px 0; font-size: 14px; color: #333;"><strong style="font-weight: bold;">Patient ID:</strong> {{ full_patient.patient_id }}</p>
     <p style="margin: 5px 0; font-size: 14px; color: #333;"><strong style="font-weight: bold;">Name:</strong> {{ full_patient.full_name }}</p>
     <p style="margin: 5px 0; font-size: 14px; color: #333;"><strong style="font-weight: bold;">Mobile Number:</strong> {{ full_patient.mobile_number }}</p>
     <p style="margin: 5px 0; font-size: 14px; color: #333;"><strong style="font-weight: bold;">Date Created:</strong> {{ full_patient.date|date('Y-m-d') }}</p>
-</div>
+        </div>
     </div>
 </div>

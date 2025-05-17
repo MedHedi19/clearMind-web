@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Coach;
 use App\Entity\Patient;
+use App\Entity\Post;
 use App\Entity\Program;
 use App\Entity\Task;
 use Psr\Log\LoggerInterface;
@@ -27,17 +28,30 @@ final class CoachDashboardController extends AbstractController
 
     }
 
-    #[Route('/coach/coachDashboard', name: 'app_coach_dashboard')]
-    public function dashboard(SessionInterface $session): Response
+     #[Route('/coach/coachDashboard', name: 'app_coach_dashboard')]
+    public function dashboard(SessionInterface $session, EntityManagerInterface $em): Response
     {
-        $coach = $session->get('coach', []);
+        $coachData = $session->get('coach', []);
+        if (!$coachData || !array_key_exists('coach_id', $coachData)) {
+            $this->logger->warning('No coach data or coach_id in session, redirecting to login');
+            return $this->redirectToRoute('app_coach_login');
+        }
+
+        // Fetch the full Coach entity from the database
+        $coach = $em->getRepository(Coach::class)->findOneBy(['coach_id' => $coachData['coach_id']]);
         if (!$coach) {
-            $this->logger->warning('No coach data in session, redirecting to login');
+            $this->logger->warning('Coach ID ' . ($coachData['coach_id'] ?? 'unknown') . ' not found');
             return $this->redirectToRoute('app_coach_login');
         }
 
         return $this->render('coach_dashboard/index.html.twig', [
-            'coach' => $coach,
+            'coach' => [
+                'coach_id' => $coach->getCoach_id(),
+                'full_name' => $coach->getFull_name(),
+                'email' => $coach->getEmail(),
+                'mobile_number' => $coach->getMobile_number(),
+                'image' => $coach->getImage() ?: 'https://via.placeholder.com/40x40.png?text=PDP',
+            ],
         ]);
     }
 
@@ -45,13 +59,14 @@ final class CoachDashboardController extends AbstractController
     public function loadSection(string $section, SessionInterface $session, EntityManagerInterface $em): Response
     {
         $coach = $session->get('coach', []);
-        if (!$coach || !isset($coach['coach_id'])) {
-            $this->logger->warning('No coach data in session, redirecting to login');
+        if (!$coach || !array_key_exists('coach_id', $coach)) {
+            $this->logger->warning('No coach data or coach_id in session, redirecting to login');
             return $this->redirectToRoute('app_coach_login');
         }
 
         $fullCoach = null;
         $patients = [];
+        $posts = [];
 
         if ($section === 'settings') {
             $coachId = $coach['coach_id'];
@@ -62,6 +77,23 @@ final class CoachDashboardController extends AbstractController
             }
         } elseif ($section === 'patients') {
             $patients = $em->getRepository(Patient::class)->findAll();
+        } elseif ($section === 'accueil') {
+            $fullCoach = $em->getRepository(Coach::class)->findOneBy(['coach_id' => $coach['coach_id']]);
+            if (!$fullCoach) {
+                $this->logger->error('Coach ID ' . $coach['coach_id'] . ' not found for motivation section');
+                return $this->redirectToRoute('app_coach_login');
+            }
+            // Fetch all posts, sorted by createdAt in descending order
+            $posts = $em->getRepository(Post::class)->findBy([], ['createdAt' => 'DESC']);
+            // Prepare posts with coach names
+            $postsWithCoachNames = [];
+            foreach ($posts as $post) {
+                $coachForPost = $em->getRepository(Coach::class)->find($post->getCoachId());
+                $postsWithCoachNames[] = [
+                    'post' => $post,
+                    'coach_name' => $coachForPost ? $coachForPost->getFull_name() : 'Unknown Coach',
+                ];
+            }
         }
 
         $template = match ($section) {
@@ -75,6 +107,7 @@ final class CoachDashboardController extends AbstractController
         return $this->render($template, [
             'coach' => $fullCoach ?: $coach,
             'patients' => $patients,
+            'posts' => $postsWithCoachNames,
             'error' => null,
         ]);
     }
@@ -138,63 +171,112 @@ final class CoachDashboardController extends AbstractController
         return $this->redirectToRoute('app_coach_dashboard_section', ['section' => 'settings']);
     }
 
-    #[Route('/coach/program/create', name: 'app_coach_program_create', methods: ['POST'])]
-    public function createProgram(Request $request, SessionInterface $session, EntityManagerInterface $em): Response
-    {
-        $coachData = $session->get('coach', []);
-        if (!$coachData || !isset($coachData['coach_id'])) {
-            $this->logger->warning('No coach data in session, redirecting to login');
-            return $this->json(['success' => false, 'message' => 'Unauthorized'], 401);
-        }
+// #[Route('/coach/post/create', name: 'app_coach_create_post', methods: ['POST'])]
+//     public function createPost(Request $request, SessionInterface $session, EntityManagerInterface $em): Response
+//     {
+//         $coachData = $session->get('coach', []);
+//         if (!$coachData || !array_key_exists('coach_id', $coachData)) {
+//             $this->logger->warning('No coach data or coach_id in session, redirecting to login');
+//             $this->addFlash('error', 'You must be logged in to create a post.');
+//             return $this->redirectToRoute('app_coach_login');
+//         }
 
-        $coach = $em->getRepository(Coach::class)->findOneBy(['coach_id' => $coachData['coach_id']]);
-        if (!$coach) {
-            $this->logger->error('Coach ID ' . $coachData['coach_id'] . ' not found');
-            return $this->json(['success' => false, 'message' => 'Coach not found'], 404);
-        }
+//         $coachId = $coachData['coach_id'];
+//         $coach = $em->getRepository(Coach::class)->findOneBy(['coach_id' => $coachId]);
+//         if (!$coach) {
+//             $this->logger->error(sprintf('Coach ID %s not found in database', $coachId));
+//             $this->addFlash('error', 'Coach not found. Please log in again.');
+//             return $this->redirectToRoute('app_coach_login');
+//         }
 
-        $patientId = $request->request->get('patient_id');
-        $programName = $request->request->get('program_name');
-        $programDescription = $request->request->get('program_description');
-$tasks = $request->request->get('tasks') ?? [];
+//         $content = $request->request->get('content');
+//         $videoLink = $request->request->get('video_link');
 
-        if (!$patientId || !$programName) {
-            $this->logger->warning('Missing required fields for program creation');
-            return $this->json(['success' => false, 'message' => 'Missing required fields'], 400);
-        }
+//         if (empty($content)) {
+//             $this->logger->warning(sprintf('No content provided for post creation by coach ID %s', $coachId));
+//             $this->addFlash('error', 'Post content is required.');
+//             return $this->redirectToRoute('app_coach_dashboard_section', ['section' => 'accueil']);
+//         }
 
-        $patient = $em->getRepository(Patient::class)->find($patientId);
-        if (!$patient) {
-            $this->logger->error('Patient ID ' . $patientId . ' not found');
-            return $this->json(['success' => false, 'message' => 'Patient not found'], 404);
-        }
+//         $post = new Post();
+//         $post->setCoach($coach);
+//         $post->setContent($content);
+//         $post->setVideoLink($videoLink ?: null);
+//         $post->setCreatedAt(new \DateTime());
 
-        $program = new Program();
-        $program->setPatient($patient);
-        $program->setCoach($coach);
-        $program->setName($programName);
-        $program->setDescription($programDescription ?: null);
+//         try {
+//             $em->persist($post);
+//             $em->flush();
+//             $this->logger->info(sprintf('Post created successfully by coach ID %s', $coachId));
+//             $this->addFlash('success', 'Post created successfully!');
+//         } catch (\Exception $e) {
+//             $this->logger->error(sprintf('Failed to create post for coach ID %s: %s', $coachId, $e->getMessage()));
+//             $this->addFlash('error', 'Failed to create post. Please try again.');
+//         }
 
-        foreach ($tasks as $index => $taskData) {
-            if (!isset($taskData['description']) || empty($taskData['description'])) {
-                continue;
-            }
-            $task = new Task();
-            $task->setDescription($taskData['description']);
-            $task->setOrder($index + 1);
-            $program->addTask($task);
-        }
+//         return $this->redirectToRoute('app_coach_dashboard_section', ['section' => 'accueil']);
+//     }
 
-        try {
-            $em->persist($program);
-            $em->flush();
-            $this->logger->info('Program created for patient ID ' . $patientId . ' by coach ID ' . $coachData['coach_id']);
-            return $this->json(['success' => true, 'message' => 'Program created successfully']);
-        } catch (\Exception $e) {
-            $this->logger->error('Failed to create program for patient ID ' . $patientId . ': ' . $e->getMessage());
-            return $this->json(['success' => false, 'message' => 'Failed to create program'], 500);
-        }
-    }
+
+
+
+//     #[Route('/coach/program/create', name: 'app_coach_create_post', methods: ['POST'])]
+//     public function createProgram(Request $request, SessionInterface $session, EntityManagerInterface $em): Response
+//     {
+//         $coachData = $session->get('coach', []);
+//         if (!$coachData || !isset($coachData['coach_id'])) {
+//             $this->logger->warning('No coach data in session, redirecting to login');
+//             return $this->json(['success' => false, 'message' => 'Unauthorized'], 401);
+//         }
+
+//         $coach = $em->getRepository(Coach::class)->findOneBy(['coach_id' => $coachData['coach_id']]);
+//         if (!$coach) {
+//             $this->logger->error('Coach ID ' . $coachData['coach_id'] . ' not found');
+//             return $this->json(['success' => false, 'message' => 'Coach not found'], 404);
+//         }
+
+//         $patientId = $request->request->get('patient_id');
+//         $programName = $request->request->get('program_name');
+//         $programDescription = $request->request->get('program_description');
+// $tasks = $request->request->get('tasks') ?? [];
+
+//         if (!$patientId || !$programName) {
+//             $this->logger->warning('Missing required fields for program creation');
+//             return $this->json(['success' => false, 'message' => 'Missing required fields'], 400);
+//         }
+
+//         $patient = $em->getRepository(Patient::class)->find($patientId);
+//         if (!$patient) {
+//             $this->logger->error('Patient ID ' . $patientId . ' not found');
+//             return $this->json(['success' => false, 'message' => 'Patient not found'], 404);
+//         }
+
+//         $program = new Program();
+//         $program->setPatient($patient);
+//         $program->setCoach($coach);
+//         $program->setName($programName);
+//         $program->setDescription($programDescription ?: null);
+
+//         foreach ($tasks as $index => $taskData) {
+//             if (!isset($taskData['description']) || empty($taskData['description'])) {
+//                 continue;
+//             }
+//             $task = new Task();
+//             $task->setDescription($taskData['description']);
+//             $task->setOrder($index + 1);
+//             $program->addTask($task);
+//         }
+
+//         try {
+//             $em->persist($program);
+//             $em->flush();
+//             $this->logger->info('Program created for patient ID ' . $patientId . ' by coach ID ' . $coachData['coach_id']);
+//             return $this->json(['success' => true, 'message' => 'Program created successfully']);
+//         } catch (\Exception $e) {
+//             $this->logger->error('Failed to create program for patient ID ' . $patientId . ': ' . $e->getMessage());
+//             return $this->json(['success' => false, 'message' => 'Failed to create program'], 500);
+//         }
+//     }
      #[Route('/coach/uploadphoto', name: 'app_coach_upload_photo', methods: ['POST'])]
     public function uploadPhoto(Request $request, SessionInterface $session, EntityManagerInterface $em): Response
     {
