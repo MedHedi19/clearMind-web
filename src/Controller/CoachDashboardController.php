@@ -28,7 +28,7 @@ final class CoachDashboardController extends AbstractController
 
     }
 
-     #[Route('/coach/coachDashboard', name: 'app_coach_dashboard')]
+       #[Route('/coach/coachDashboard', name: 'app_coach_dashboard')]
     public function dashboard(SessionInterface $session, EntityManagerInterface $em): Response
     {
         $coachData = $session->get('coach', []);
@@ -66,7 +66,7 @@ final class CoachDashboardController extends AbstractController
 
         $fullCoach = null;
         $patients = [];
-        $posts = [];
+        $postsWithCoachNames = [];
 
         if ($section === 'settings') {
             $coachId = $coach['coach_id'];
@@ -86,7 +86,6 @@ final class CoachDashboardController extends AbstractController
             // Fetch all posts, sorted by createdAt in descending order
             $posts = $em->getRepository(Post::class)->findBy([], ['createdAt' => 'DESC']);
             // Prepare posts with coach names
-            $postsWithCoachNames = [];
             foreach ($posts as $post) {
                 $coachForPost = $em->getRepository(Coach::class)->find($post->getCoachId());
                 $postsWithCoachNames[] = [
@@ -171,52 +170,51 @@ final class CoachDashboardController extends AbstractController
         return $this->redirectToRoute('app_coach_dashboard_section', ['section' => 'settings']);
     }
 
-// #[Route('/coach/post/create', name: 'app_coach_create_post', methods: ['POST'])]
-//     public function createPost(Request $request, SessionInterface $session, EntityManagerInterface $em): Response
-//     {
-//         $coachData = $session->get('coach', []);
-//         if (!$coachData || !array_key_exists('coach_id', $coachData)) {
-//             $this->logger->warning('No coach data or coach_id in session, redirecting to login');
-//             $this->addFlash('error', 'You must be logged in to create a post.');
-//             return $this->redirectToRoute('app_coach_login');
-//         }
+ #[Route('/coach/post/create', name: 'app_coach_create_post', methods: ['POST'])]
+    public function createPost(Request $request, SessionInterface $session, EntityManagerInterface $em): Response
+    {
+        $coachData = $session->get('coach', []);
+        if (!$coachData || !array_key_exists('coach_id', $coachData)) {
+            $this->logger->warning('No coach data or coach_id in session, redirecting to login');
+            $this->addFlash('error', 'You must be logged in to create a post.');
+            return $this->redirectToRoute('app_coach_login');
+        }
 
-//         $coachId = $coachData['coach_id'];
-//         $coach = $em->getRepository(Coach::class)->findOneBy(['coach_id' => $coachId]);
-//         if (!$coach) {
-//             $this->logger->error(sprintf('Coach ID %s not found in database', $coachId));
-//             $this->addFlash('error', 'Coach not found. Please log in again.');
-//             return $this->redirectToRoute('app_coach_login');
-//         }
+        $coachId = $coachData['coach_id'];
+        $coach = $em->getRepository(Coach::class)->findOneBy(['coach_id' => $coachId]);
+        if (!$coach) {
+            $this->logger->error(sprintf('Coach ID %s not found in database', $coachId));
+            $this->addFlash('error', 'Coach not found. Please log in again.');
+            return $this->redirectToRoute('app_coach_login');
+        }
 
-//         $content = $request->request->get('content');
-//         $videoLink = $request->request->get('video_link');
+        $content = $request->request->get('content');
+        $videoLink = $request->request->get('video_link');
 
-//         if (empty($content)) {
-//             $this->logger->warning(sprintf('No content provided for post creation by coach ID %s', $coachId));
-//             $this->addFlash('error', 'Post content is required.');
-//             return $this->redirectToRoute('app_coach_dashboard_section', ['section' => 'accueil']);
-//         }
+        if (empty($content)) {
+            $this->logger->warning(sprintf('No content provided for post creation by coach ID %s', $coachId));
+            $this->addFlash('error', 'Post content is required.');
+            return $this->redirectToRoute('app_coach_dashboard_section', ['section' => 'accueil']);
+        }
 
-//         $post = new Post();
-//         $post->setCoach($coach);
-//         $post->setContent($content);
-//         $post->setVideoLink($videoLink ?: null);
-//         $post->setCreatedAt(new \DateTime());
+        $post = new Post();
+        $post->setCoachId($coach->getId()); // Use Coach's primary key (id)
+        $post->setContent($content);
+        $post->setVideoLink($videoLink ?: null);
+        $post->setCreatedAt(new \DateTime());
 
-//         try {
-//             $em->persist($post);
-//             $em->flush();
-//             $this->logger->info(sprintf('Post created successfully by coach ID %s', $coachId));
-//             $this->addFlash('success', 'Post created successfully!');
-//         } catch (\Exception $e) {
-//             $this->logger->error(sprintf('Failed to create post for coach ID %s: %s', $coachId, $e->getMessage()));
-//             $this->addFlash('error', 'Failed to create post. Please try again.');
-//         }
+        try {
+            $em->persist($post);
+            $em->flush();
+            $this->logger->info(sprintf('Post created successfully by coach ID %s', $coachId));
+            $this->addFlash('success', 'Post created successfully!');
+        } catch (\Exception $e) {
+            $this->logger->error(sprintf('Failed to create post for coach ID %s: %s', $coachId, $e->getMessage()));
+            $this->addFlash('error', 'Failed to create post. Please try again.');
+        }
 
-//         return $this->redirectToRoute('app_coach_dashboard_section', ['section' => 'accueil']);
-//     }
-
+        return $this->redirectToRoute('app_coach_dashboard_section', ['section' => 'accueil']);
+    }
 
 
 

@@ -5,8 +5,10 @@ namespace App\Controller;
 use App\Entity\Doctor;
 use App\Entity\Patient;
 use App\Entity\Appointment;
+use App\Entity\Coach;
 use App\Entity\Message;
 use App\Entity\Payment;
+use App\Entity\Post;
 use Doctrine\ORM\EntityManagerInterface;
 use GuzzleHttp\Client;
 use Psr\Log\LoggerInterface;
@@ -64,19 +66,30 @@ final class PatientDashboardController extends AbstractController
     }
 
 
-    #[Route('/patient/patientDashboard/{section}', name: 'app_patient_dashboard_section')]
+     #[Route('/patient/patientDashboard/{section}', name: 'app_patient_dashboard_section')]
     public function loadSection(string $section, SessionInterface $session, EntityManagerInterface $em, Request $request): Response
     {
         $patient = $session->get('patient', []);
-        if (!$patient) {       
+        if (!$patient || !isset($patient['patient_id'])) {
             $this->logger->warning('No patient data in session, redirecting to login');
             return $this->redirectToRoute('app_patient_login');
         }
 
         $doctors = [];
+        $postsWithCoachNames = [];
         if ($section === 'staff' || $section === 'appointments') {
             $doctors = $em->getRepository(Doctor::class)->findBy(['delete_date' => null]);
             $this->logger->info('Fetched ' . count($doctors) . ' doctors for ' . $section . ' section');
+        } elseif ($section === 'motivation') {
+            $posts = $em->getRepository(Post::class)->findBy([], ['createdAt' => 'DESC']);
+            $this->logger->info('Fetched ' . count($posts) . ' posts for motivation section');
+            foreach ($posts as $post) {
+                $coach = $em->getRepository(Coach::class)->find($post->getCoachId());
+                $postsWithCoachNames[] = [
+                    'post' => $post,
+                    'coach_name' => $coach ? $coach->getFull_name() : 'Unknown Coach',
+                ];
+            }
         }
 
         $patientRecords = [];
@@ -135,6 +148,7 @@ final class PatientDashboardController extends AbstractController
             'settings' => 'patient_dashboard/_settings.html.twig',
             'payments' => 'patient_dashboard/_payments.html.twig',
             'chatbot' => 'patient_dashboard/_chatbot.html.twig',
+            'motivation' => 'patient_dashboard/_motivation.html.twig',
             'messages' => 'patient_dashboard/_messages.html.twig',
             default => throw $this->createNotFoundException('Section not found'),
         };
@@ -147,6 +161,7 @@ final class PatientDashboardController extends AbstractController
             'appointments' => $appointments,
             'payments' => $payments,
             'chatbot_response' => $chatbotResponse,
+            'posts' => $postsWithCoachNames,
         ]);
     }
 
@@ -568,50 +583,50 @@ final class PatientDashboardController extends AbstractController
             return 'Erreur de connexion à l\'API Ollama.';
         }
     }
-    #[Route('/patient/patientDashboard/send-message', name: 'app_patient_send_message', methods: ['POST'])]
-    public function sendMessage(Request $request, SessionInterface $session, EntityManagerInterface $em): Response
-    {
-        $patient = $session->get('patient', []);
-        if (!$patient) {
-            $this->logger->warning('No patient data in session, redirecting to login');
-            return $this->redirectToRoute('app_patient_login');
-        }
+    // #[Route('/patient/patientDashboard/send-message', name: 'app_patient_send_message', methods: ['POST'])]
+    // public function sendMessage(Request $request, SessionInterface $session, EntityManagerInterface $em): Response
+    // {
+    //     $patient = $session->get('patient', []);
+    //     if (!$patient) {
+    //         $this->logger->warning('No patient data in session, redirecting to login');
+    //         return $this->redirectToRoute('app_patient_login');
+    //     }
 
-        $doctorId = $request->request->get('doctor_id');
-        $content = $request->request->get('content');
+    //     $doctorId = $request->request->get('doctor_id');
+    //     $content = $request->request->get('content');
 
-        if (!$doctorId || !$content) {
-            $this->logger->warning('Missing doctor ID or message content');
-            $this->addFlash('error', 'Please provide a message and select a doctor.');
-            return $this->redirectToRoute('app_patient_dashboard_section', ['section' => 'staff']);
-        }
+    //     if (!$doctorId || !$content) {
+    //         $this->logger->warning('Missing doctor ID or message content');
+    //         $this->addFlash('error', 'Please provide a message and select a doctor.');
+    //         return $this->redirectToRoute('app_patient_dashboard_section', ['section' => 'staff']);
+    //     }
 
-        $doctor = $em->getRepository(Doctor::class)->find($doctorId);
-        if (!$doctor) {
-            $this->logger->error('Doctor ID ' . $doctorId . ' not found');
-            $this->addFlash('error', 'Doctor not found.');
-            return $this->redirectToRoute('app_patient_dashboard_section', ['section' => 'staff']);
-        }
+    //     $doctor = $em->getRepository(Doctor::class)->find($doctorId);
+    //     if (!$doctor) {
+    //         $this->logger->error('Doctor ID ' . $doctorId . ' not found');
+    //         $this->addFlash('error', 'Doctor not found.');
+    //         return $this->redirectToRoute('app_patient_dashboard_section', ['section' => 'staff']);
+    //     }
 
-        try {
-            $message = new Message();
-            $message->setSenderId($patient['patient_id'])
-                    ->setSenderType('patient')
-                    ->setRecipientId($doctorId)
-                    ->setRecipientType('doctor')
-                    ->setContent($content)
-                    ->setIsRead(false);
+    //     try {
+    //         $message = new Message();
+    //         $message->setSenderId($patient['patient_id'])
+    //                 ->setSenderType('patient')
+    //                 ->setRecipientId($doctorId)
+    //                 ->setRecipientType('doctor')
+    //                 ->setContent($content)
+    //                 ->setIsRead(false);
 
-            $em->persist($message);
-            $em->flush();
+    //         $em->persist($message);
+    //         $em->flush();
 
-            $this->logger->info('Message sent from patient ID ' . $patient['patient_id'] . ' to doctor ID ' . $doctorId);
-            $this->addFlash('success', 'Message sent successfully!');
-        } catch (\Exception $e) {
-            $this->logger->error('Failed to send message: ' . $e->getMessage());
-            $this->addFlash('error', 'Failed to send message. Please try again.');
-        }
+    //         $this->logger->info('Message sent from patient ID ' . $patient['patient_id'] . ' to doctor ID ' . $doctorId);
+    //         $this->addFlash('success', 'Message sent successfully!');
+    //     } catch (\Exception $e) {
+    //         $this->logger->error('Failed to send message: ' . $e->getMessage());
+    //         $this->addFlash('error', 'Failed to send message. Please try again.');
+    //     }
 
-        return $this->redirectToRoute('app_patient_messages', ['doctorId' => $doctorId]);
-    }
+    //     return $this->redirectToRoute('app_patient_messages', ['doctorId' => $doctorId]);
+    // }
 }
