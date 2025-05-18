@@ -148,7 +148,7 @@
                     <button class="logout-btn">Logout</button>
                 </a>
                 <div class="profile">
-                    <img src="https://via.placeholder.com/40x40.png?text=PDP" alt="Profile Picture">
+                    <img src="{{ admin.image}}" alt="Profile Picture">
                     <span class="active-dot"></span>
                 </div>
             </div>
@@ -177,6 +177,51 @@
     </div>
 
     <script>
+    function openModal(modalId) {
+    document.getElementById(modalId).style.display = 'block';
+}
+
+function closeModal(modalId) {
+    document.getElementById(modalId).style.display = 'none';
+}
+
+// Close modal when clicking outside of it
+window.onclick = function(event) {
+    var modals = document.getElementsByClassName('modal');
+    for (var i = 0; i < modals.length; i++) {
+        if (event.target == modals[i]) {
+            modals[i].style.display = 'none';
+        }
+    }
+}
+function setPrice(patientId, url) {
+    const price = prompt('Enter price for patient ID ' + patientId + ' (in dt):');
+    if (price === null || price.trim() === '') {
+        console.log('No price entered or prompt cancelled');
+        return;
+    }
+    if (!isNaN(price) && price > 0) {
+        // Create a form dynamically
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = url;
+        
+        // Create input for price
+        const priceInput = document.createElement('input');
+        priceInput.type = 'hidden';
+        priceInput.name = 'price';
+        priceInput.value = price;
+        form.appendChild(priceInput);
+        
+        // Append form to body and submit
+        document.body.appendChild(form);
+        console.log('Submitting price:', price, 'to URL:', url);
+        form.submit();
+    } else {
+        alert('Please enter a valid price greater than 0.');
+        console.log('Invalid price entered:', price);
+    }
+}
         async function loadContent(section) {
             const mainContent = document.getElementById('main-content');
             const sidebarLinks = document.querySelectorAll('.sidebar ul li a');
@@ -221,6 +266,27 @@
         document.addEventListener('DOMContentLoaded', () => {
             loadContent('home');
         });
+
+
+window.onclick = function(event) {
+    var modals = document.querySelectorAll('[id^="editModal-"]');
+    modals.forEach(function(modal) {
+        if (event.target === modal) {
+            modal.style.display = 'none';
+        }
+    });
+};
+
+
+function openEditModal(id, name, gender, mobile, description, status) {
+    document.getElementById('editForm').action = "{{ path('app_staff_edit', {'id': 'DOCTOR_ID'}) }}".replace('DOCTOR_ID', id);
+    document.getElementById('editName').value = name;
+    document.getElementById('editGender').value = gender;
+    document.getElementById('editMobile').value = mobile;
+    document.getElementById('editDescription').value = description;
+    document.getElementById('editStatus').value = status;
+    document.getElementById('editModal').style.display = 'block';
+}
 
     </script>
 </body>
