@@ -10,6 +10,7 @@ class Payment
 {
 
     #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
     #[ORM\Column(type: "integer")]
     private int $Id;
 
@@ -31,9 +32,8 @@ class Payment
     #[ORM\Column(type: "date")]
     private \DateTimeInterface $date_checkout;
 
-    #[ORM\Column(type: "date")]
-    private \DateTimeInterface $date_pay;
-
+    #[ORM\Column(type: "date", nullable: true)]
+private ?\DateTimeInterface $date_pay = null;
     public function getId()
     {
         return $this->Id;
