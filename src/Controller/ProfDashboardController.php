@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Controller;
+use Symfony\Component\String\Slugger\SluggerInterface;
 
 use App\Entity\Prof;
 use Psr\Log\LoggerInterface;
@@ -124,4 +125,32 @@ final class ProfDashboardController extends AbstractController
         ]);
 
         return $this->redirectToRoute('app_prof_dashboard_section', ['section' => 'settings']);
-    }}
+    }
+   
+#[Route('/prof/{id}/upload', name: 'prof_upload_image', methods: ['POST'])]
+public function uploadImage(Request $request, Prof $prof, EntityManagerInterface $em, SluggerInterface $slugger): Response
+{
+    $file = $request->files->get('profile_image');
+    
+    if ($file) {
+        $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+        $safeFilename = $slugger->slug($originalFilename);
+        $newFilename = $safeFilename.'-'.uniqid().'.'.$file->guessExtension();
+
+        try {
+            $file->move(
+                $this->getParameter('profile_images_directory'),
+                $newFilename
+            );
+        } catch (FileException $e) {
+            return new Response('Erreur de téléchargement', 500);
+        }
+
+        $prof->setImage('uploads/profils/' . $newFilename);
+        $em->flush();
+
+       return $this->redirect($request->headers->get('referer'));
+    }
+
+    return new Response('Aucun fichier fourni', 400);
+}}

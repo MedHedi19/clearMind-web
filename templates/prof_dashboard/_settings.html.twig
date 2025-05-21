@@ -35,16 +35,31 @@
             </form>
         </div>
 
-        <!-- Left Section: Profile Overview -->
-        <div style="flex: 1; background: white; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); border-left: 4px solid #1e5f74; padding: 20px; text-align: center;">
-            <img src="https://via.placeholder.com/150x150.png?text=Prof" alt="Profile Image" style="width: 150px; height: 150px; border-radius: 50%; margin-bottom: 15px;">
-            <button>Import</button>
-            <div style="text-align: left;">
-                <p><strong>Admin ID:</strong> {{ prof.prof_id }}</p>
-                <p><strong>Username:</strong> {{ prof.username }}</p>
-                <p><strong>Email Address:</strong> {{ prof.email }}</p>
-                <p><strong>Date Created:</strong> {{ prof.date|date('Y-m-d') }}</p>
-            </div>
-        </div>
+      
+    <!-- Left Section: Profile Overview -->
+    <div style="flex: 1; background: white; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); border-left: 4px solid #1e5f74; padding: 20px; text-align: center;">
+<form method="POST" action="{{ path('prof_upload_image', {'id': prof.id}) }}" enctype="multipart/form-data">
+    <div style="text-align: center;">
+<img id="profileImage" src="{{ prof.image ? asset('uploads/profils/' ~ prof.image) : 'https://via.placeholder.com/150x150.png?text=Prof' }}" alt="Profile Image" style="width: 150px; height: 150px; border-radius: 50%; margin-bottom: 15px;">
+
+        <!-- File input field -->
+        <input type="file" name="profile_image" id="fileInput" accept="image/*" style="display: none;" onchange="previewImage(event)">
+        
+        <!-- Button to trigger file input -->
+        <button type="button" onclick="document.getElementById('fileInput').click();" style="padding: 10px 20px; background: #1e5f74; color: white; border: none; border-radius: 5px; font-size: 14px; cursor: pointer; margin-bottom: 20px;">Import</button>
+
+        <!-- Submit button -->
+        <button type="submit" style="padding: 10px 20px; background: #1e5f74; color: white; border: none; border-radius: 5px; font-size: 14px; cursor: pointer;">Save Image</button>
     </div>
-</body>
+      <div style="text-align: left;">
+            <p style="margin: 5px 0; font-size: 14px; color: #333;"><strong style="font-weight: bold;">Prof ID:</strong> {{ prof.prof_id }}</p>
+            <p style="margin: 5px 0; font-size: 14px; color: #333;"><strong style="font-weight: bold;">Username:</strong> {{ prof.username }}</p>
+            <p style="margin: 5px 0; font-size: 14px; color: #333;"><strong style="font-weight: bold;">Email Address:</strong> {{ prof.email }}</p>
+            <p style="margin: 5px 0; font-size: 14px; color: #333;"><strong style="font-weight: bold;">Date Created:</strong> {{ prof.date|date('Y-m-d') }}</p>
+        </div>
+    
+</form>
+</div>
+        
+
+

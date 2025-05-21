@@ -32,46 +32,41 @@
 
         <!-- Appointment Table -->
         <div class="table-section" style="background: white; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 0 10px rgba(0,0,0,0.1); border-left: 4px solid #861d2a;">
-            <h3 style="padding: 10px 20px; margin: 0; font-size: 18px; font-weight: bold; color: #333;">Appointment</h3>
-            <table style="width: 100%; border-collapse: collapse;">
-                <thead>
-                    <tr>
-                        <th style="padding: 12px 15px; background: #861d2a; color: white; font-weight: bold; text-align: left;">Appointment ID</th>
-                        <th style="padding: 12px 15px; background: #861d2a; color: white; font-weight: bold; text-align: left;">Description</th>
-                        <th style="padding: 12px 15px; background: #861d2a; color: white; font-weight: bold; text-align: left;">Diagnosis</th>
-                        <th style="padding: 12px 15px; background: #861d2a; color: white; font-weight: bold; text-align: left;">Treatment</th>
-                        <th style="padding: 12px 15px; background: #861d2a; color: white; font-weight: bold; text-align: left;">Doctor</th>
-                        <th style="padding: 12px 15px; background: #861d2a; color: white; font-weight: bold; text-align: left;">Schedule</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td style="padding: 12px 15px; border-bottom: 1px solid #ddd; color: #333;">7</td>
-                        <td style="padding: 12px 15px; border-bottom: 1px solid #ddd; color: #333;">dzad</td>
-                        <td style="padding: 12px 15px; border-bottom: 1px solid #ddd; color: #333;"></td>
-                        <td style="padding: 12px 15px; border-bottom: 1px solid #ddd; color: #333;"></td>
-                        <td style="padding: 12px 15px; border-bottom: 1px solid #ddd; color: #333;"></td>
-                        <td style="padding: 12px 15px; border-bottom: 1px solid #ddd; color: #333;">2025-02-26</td>
-                    </tr>
-                    <tr>
-                        <td style="padding: 12px 15px; border-bottom: 1px solid #ddd; color: #333;">8</td>
-                        <td style="padding: 12px 15px; border-bottom: 1px solid #ddd; color: #333;">FJK</td>
-                        <td style="padding: 12px 15px; border-bottom: 1px solid #ddd; color: #333;"></td>
-                        <td style="padding: 12px 15px; border-bottom: 1px solid #ddd; color: #333;"></td>
-                        <td style="padding: 12px 15px; border-bottom: 1px solid #ddd; color: #333;"></td>
-                        <td style="padding: 12px 15px; border-bottom: 1px solid #ddd; color: #333;">2025-03-21</td>
-                    </tr>
-                    <tr>
-                        <td style="padding: 12px 15px; border-bottom: none; color: #333;">9</td>
-                        <td style="padding: 12px 15px; border-bottom: none; color: #333;">gdcfb</td>
-                        <td style="padding: 12px 15px; border-bottom: none; color: #333;"></td>
-                        <td style="padding: 12px 15px; border-bottom: none; color: #333;"></td>
-                        <td style="padding: 12px 15px; border-bottom: none; color: #333;"></td>
-                        <td style="padding: 12px 15px; border-bottom: none; color: #333;">2025-03-29</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+    <h3 style="padding: 10px 20px; margin: 0; font-size: 18px; font-weight: bold; color: #333;">Appointment</h3>
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr>
+                <th style="padding: 12px 15px; background: #861d2a; color: white; font-weight: bold; text-align: left;">Appointment ID</th>
+                <th style="padding: 12px 15px; background: #861d2a; color: white; font-weight: bold; text-align: left;">Description</th>
+                <th style="padding: 12px 15px; background: #861d2a; color: white; font-weight: bold; text-align: left;">Diagnosis</th>
+                <th style="padding: 12px 15px; background: #861d2a; color: white; font-weight: bold; text-align: left;">Treatment</th>
+                <th style="padding: 12px 15px; background: #861d2a; color: white; font-weight: bold; text-align: left;">Doctor</th>
+                <th style="padding: 12px 15px; background: #861d2a; color: white; font-weight: bold; text-align: left;">Schedule</th>
+            </tr>
+        </thead>
+        <tbody>
+    {% if appointments|length > 0 %}
+        {% for appointment in appointments %}
+            {% set isUpcoming = appointment.schedule is defined and appointment.schedule|date('Y-m-d') >= 'now'|date('Y-m-d') %}
+            <tr style="background: {{ isUpcoming ? '#e6f3e6' : '#f5f5f5' }};">
+                <td style="padding: 12px 15px; border-bottom: 1px solid #ddd; color: #333;">{{ appointment.appointment_id }}</td>
+                <td style="padding: 12px 15px; border-bottom: 1px solid #ddd; color: #333;">{{ appointment.description }}</td>
+                <td style="padding: 12px 15px; border-bottom: 1px solid #ddd; color: #333;">{{ appointment.diagnosis|default('') }}</td>
+                <td style="padding: 12px 15px; border-bottom: 1px solid #ddd; color: #333;">{{ appointment.treatment|default('') }}</td>
+                <td style="padding: 12px 15px; border-bottom: 1px solid #ddd; color: #333;">{{ appointment.doctor|default('') }}</td>
+                <td style="padding: 12px 15px; border-bottom: 1px solid #ddd; color: #333;">
+                    {{ isUpcoming ? '🕒' : '✅' }} {{ appointment.schedule|date('Y-m-d') }}
+                </td>
+            </tr>
+        {% endfor %}
+    {% else %}
+        <tr>
+            <td colspan="6" style="padding: 12px 15px; border-bottom: none; color: #333; text-align: center;">No appointments found.</td>
+        </tr>
+    {% endif %}
+</tbody>
+    </table>
+</div>
     </div>
 
     <!-- Responsible Sidebar -->

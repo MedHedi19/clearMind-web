@@ -26,11 +26,11 @@
                     <option value="Male" {% if admin.gender == 'Male' %}selected{% endif %}>Male</option>
                 </select>
             </div>
-            <div style="margin-bottom: 15px;">
-                <label style="display: block; font-size: 14px; color: #333; margin-bottom: 5px;">Password:</label>
-                <input type="password" name="password" value="" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px;">
-            </div>
-            <button type="submit" style="padding: 10px 20px; background: #1e5f74; color: white; border: none; border-radius: 5px; font-size: 14px; cursor: pointer;">Update</button>
+           <div style="flex: 1; background: white; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); border-left: 4px solid #1e5f74; padding: 20px; text-align: center;">
+        <img src="{{ coach.image ? asset(coach.image) : 'https://www.cadre-dirigeant-magazine.com/wp-content/uploads/2022/10/visuel-entreprise-sportif-optez.jpeg' }}" alt="Profile Image" style="width: 150px; height: 150px; border-radius: 50%; margin-bottom: 15px;">
+        <form method="post" action="{{ path('app_coach_upload_photo') }}" enctype="multipart/form-data">
+            <input type="file" name="photo" accept="image/*" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; margin-bottom: 15px;">
+            <button type="submit" style="padding: 10px 20px; background: #1e5f74; color: white; border: none; border-radius: 5px; font-size: 14px; cursor: pointer;">Upload Photo</button>
         </form>
     </div>
     <!-- Left Section: Profile Overview -->

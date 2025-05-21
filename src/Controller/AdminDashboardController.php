@@ -88,7 +88,7 @@ final class AdminDashboardController extends AbstractController
             'patients' => $patients, // Pass patients to the template
         ]);
     }
-
+//////settings
     #[Route('/admin/update-profile', name: 'app_admin_update_profile', methods: ['POST'])]
     public function updateProfile(Request $request, SessionInterface $session, EntityManagerInterface $em): Response
     {
@@ -146,6 +146,8 @@ final class AdminDashboardController extends AbstractController
 
         return $this->redirectToRoute('app_admin_dashboard_section', ['section' => 'settings']);
     }
+
+    //////edit appointement
 #[Route('/appointment/{id}/edit', name: 'app_appointment_edit')]
 public function editAppointmnt(Request $request, Appointment $appointment, EntityManagerInterface $entityManager): Response
 {
@@ -169,6 +171,7 @@ public function editAppointmnt(Request $request, Appointment $appointment, Entit
     ]);
 }
 
+///// delete appointement
 #[Route('/appointment/{id}', name: 'app_appointment_delete', methods: ['POST'])]
 public function deleteAppointmnt(Request $request, Appointment $appointment, EntityManagerInterface $entityManager): Response
 {
@@ -187,6 +190,7 @@ public function deleteStaff(Request $request, Doctor $doctor, EntityManagerInter
     }
 return $this->redirect($request->headers->get('referer'));
 }
+///////edit staff
 
 #[Route('/doctor/{id}/edit', name: 'app_staff_edit', methods: ['POST'])]
 public function editStaff(Request $request, Doctor $doctor, EntityManagerInterface $entityManager): Response
@@ -212,9 +216,98 @@ public function editStaff(Request $request, Doctor $doctor, EntityManagerInterfa
     ]);
 }
 
+/////edit patients
+#[Route('/patients/{id}/edit', name: 'app_patients_edit')]
+public function editPatients(Request $request, Patients $patients, EntityManagerInterface $entityManager): Response
+{
+    if ($request->isMethod('POST')) {
+    $patients->setName($request->request->get('name'));
+    $patients->setGender($request->request->get('gender'));
+    $patients->setMobile_number($request->request->get('mobile_number'));
+    $patients->setDescription($request->request->get('description'));
+    $patients->setStatus($request->request->get('status'));
+    $patients->setDate_modify(new \DateTime());
+
+    $entityManager->flush();
+
+  return $this->redirect($request->headers->get('referer'));
+
+}
+
+
+    return $this->render('admin_dashboard/_patients.html.twig.html.twig', [
+        'patients' => $patients,
+    ]);
+}
 
 
 
+     #[Route('/admin/uploadphoto', name: 'app_admin_upload_photo', methods: ['POST'])]
+    public function uploadPhoto(Request $request, SessionInterface $session, EntityManagerInterface $em): Response
+    {
+        $adminData = $session->get('admin', []);
+        if (!$adminData || !isset($adminData['admin_id'])) {
+            $this->logger->warning('No admin data in session, redirecting to login');
+            return $this->redirectToRoute('app_admin_login');
+        }
+
+        $admin = $em->getRepository(Admin::class)->findOneBy(['admin_id' => $adminData['admin_id']]);
+        if (!$admin) {
+            $this->logger->error('admin ID ' . $adminData['admin_id'] . ' not found');
+            return $this->redirectToRoute('app_admin_login');
+        }
+
+        $file = $request->files->get('photo');
+        if (!$file) {
+            $this->logger->warning('No file uploaded for admin ID ' . $adminData['admin_id']);
+            return $this->render('admin_dashboard/_settings.html.twig', [
+                'admin' => $admin,
+                'patients' => [],
+                'error' => 'No file uploaded.',
+            ]);
+        }
+
+        if (!$file->isValid() || !in_array($file->getMimeType(), ['image/jpeg', 'image/png', 'image/gif'])) {
+            $this->logger->warning('Invalid file type uploaded for admin ID ' . $adminData['admin_id']);
+            return $this->render('admin_dashboard/_settings.html.twig', [
+                'admin' => $admin,
+                'patients' => [],
+                'error' => 'Invalid file type. Only JPEG, PNG, and GIF are allowed.',
+            ]);
+        }
+
+        try {
+            $fileName = md5(uniqid()) . '.' . $file->guessExtension();
+            $file->move(
+                $this->getParameter('kernel.project_dir') . '/public/uploads/profils',
+                $fileName
+            );
+
+            $admin->setImage('/uploads/profils/' . $fileName);
+            $em->persist($admin);
+            $em->flush();
+
+            $session->set('admin', [
+                'id' => $admin->getId(),
+                'admin_id' => $admin->getAdmin_id(),
+                'full_name' => $admin->getFull_name(),
+                'email' => $admin->getEmail(),
+                'mobile_number' => $admin->getMobile_number(),
+                'image' => $admin->getImage(),
+            ]);
+
+            $this->logger->info('Photo uploaded successfully for admin ID ' . $adminData['admin_id']);
+        } catch (FileException $e) {
+            $this->logger->error('Failed to upload photo for admin ID ' . $adminData['admin_id'] . ': ' . $e->getMessage());
+            return $this->render('admin_dashboard/_settings.html.twig', [
+                'admin' => $admin,
+                'patients' => [],
+                'error' => 'Failed to upload photo.',
+            ]);
+        }
+
+        return $this->redirectToRoute('app_admin_dashboard_section', ['section' => 'settings']);
+    }
 
 
 }
