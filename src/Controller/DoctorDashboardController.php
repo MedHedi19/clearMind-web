@@ -11,6 +11,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 final class DoctorDashboardController extends AbstractController
 {
@@ -42,7 +43,7 @@ final class DoctorDashboardController extends AbstractController
         }
 
         $appointments = $this->appointmentRepository->findBy([], ['date' => 'DESC']);
-        $patients = $this->patientRepository->findBy(['doctor' => $doctor]);
+        $patients = $this->patientRepository->findBy(['doctor' => $doctor->getDoctorId()]);
         $patientCount = count($patients);
         $activePatients = count(array_filter($patients, fn($p) => $p->getStatus() === 'Active'));
         $inactivePatients = $patientCount - $activePatients;
@@ -50,7 +51,7 @@ final class DoctorDashboardController extends AbstractController
         $appointmentDates = [];
         $appointmentCounts = [];
         $patientDates = [];
-        //collect the dates of the appointments with patients
+        // collect the dates of the appointments with patients
         $patientDates = array_map(fn($p) => $p->getDate()->format('Y-m-d'), $patients);
         $patientCounts = [];
 

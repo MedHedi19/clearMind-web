@@ -1,0 +1,152 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Patient Profile Settings{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6c63ff;
+            --secondary-color: #3f3d56;
+        }
+
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .main-content {
+            padding: 60px 20px;
+            min-height: 100vh;
+        }
+
+        .form-container {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .form-header {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .form-group label {
+            font-weight: 500;
+        }
+
+        .form-control {
+            border-radius: 10px;
+            border: 1px solid #ced4da;
+            padding: 12px;
+            font-size: 1rem;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 5px rgba(108, 99, 255, 0.5);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .alert-success {
+            max-width: 900px;
+            margin: 20px auto;
+            border-radius: 8px;
+        }
+
+        .col-md-6 {
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 767px) {
+            .form-container {
+                padding: 30px;
+                margin: 20px;
+            }
+
+            .form-header {
+                font-size: 1.5rem;
+            }
+
+            .btn-primary {
+                width: 100%;
+                padding: 14px;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="main-content">
+    <div class="form-container">
+        <div class="form-header">Patient Profile Settings</div>
+
+        {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    {{ form_row(form.full_name) }}
+                </div>
+                <div class="col-md-6">
+                    {{ form_row(form.gender) }}
+                </div>
+                <div class="col-md-6">
+                    {{ form_row(form.mobile_number) }}
+                </div>
+                <div class="col-md-6">
+                    {{ form_row(form.address) }}
+                </div>
+                <div class="col-md-6">
+                    {{ form_row(form.description) }}
+                </div>
+                <div class="col-md-6">
+                    {{ form_row(form.diagnosis) }}
+                </div>
+                <div class="col-md-6">
+                    {{ form_row(form.treatment) }}
+                </div>
+                <div class="col-md-6">
+                    {{ form_row(form.specialized) }}
+                </div>
+                <div class="col-md-6">
+                    {{ form_row(form.status) }}
+                </div>
+                <div class="col-md-6">
+                    {{ form_row(form.price) }}
+                </div>
+                <div class="col-md-6">
+                    {{ form_row(form.password) }}
+                </div>
+            </div>
+
+            <div class="col-12 text-end mt-4">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save me-2"></i>Save Patient
+                </button>
+            </div>
+        {{ form_end(form) }}
+
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success mt-4">{{ message }}</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

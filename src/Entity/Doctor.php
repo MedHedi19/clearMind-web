@@ -62,7 +62,7 @@ class Doctor
         $this->id = $value;
     }
 
-    public function getDoctor_id()
+    public function getDoctorId()
     {
         return $this->doctor_id;
     }
@@ -82,7 +82,12 @@ class Doctor
         $this->password = $value;
     }
 
-    public function getFull_name()
+    public function getfull_name()
+    {
+        return $this->full_name;
+    }
+
+    public function getFullName()
     {
         return $this->full_name;
     }
@@ -112,7 +117,7 @@ class Doctor
         $this->gender = $value;
     }
 
-    public function getMobile_number()
+    public function getMobileNumber()
     {
         return $this->mobile_number;
     }

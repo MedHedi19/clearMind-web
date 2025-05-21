@@ -57,7 +57,7 @@ final class NewAppointmentController extends AbstractController
         $appointment->setAppointmentId((int) $maxId + 1);
 
         // Get only patients related to this doctor
-        $patients = $this->patientRepository->findBy(['doctor' => 0]);
+        $patients = $this->patientRepository->findBy(['doctor' => $doctor->getDoctorId()]);
 
         $form = $this->createForm(AppointmentType::class, $appointment, [
             'patients' => $patients,
@@ -107,6 +107,7 @@ final class NewAppointmentController extends AbstractController
 
         return $this->render('doctor_dashboard/appointment/new.html.twig', [
             'form' => $form->createView(),
+            'doctor' => $doctor, // Added this line to pass the doctor variable
         ]);
     }
 }
