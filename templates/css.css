@@ -1,0 +1,20 @@
+.notification-badge {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    transform: translate(50%, -50%);
+    font-size: 0.65rem;
+    padding: 0.25em 0.4em;
+    border-radius: 50%;
+    min-width: 1.25em;
+    line-height: 1;
+}
+
+.nav-link {
+    position: relative;
+    padding-right: 2rem !important;
+}
+
+.nav-link i {
+    margin-right: 10px;
+}

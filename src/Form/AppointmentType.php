@@ -41,6 +41,7 @@ final class AppointmentType extends AbstractType
         $resolver->setDefaults([
             'data_class' => Appointment::class,
             'patients' => [],
+            'doctor_specialization' => null, // Add this line
         ]);
     }
 }
