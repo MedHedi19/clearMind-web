@@ -1,0 +1,54 @@
+<div style="display: flex; flex: 1; padding: 20px; gap: 20px;">
+    <!-- Right Section: Edit Profile Form -->
+    <div style="flex: 1;/background: white; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); border-left: 4px solid #1e5f74; padding: 20px;">
+        <h3 style="margin-bottom: 20px; font-size: 18px; font-weight: bold; color: #333;">Edit Profile</h3>
+        {% if error %}
+            <div style="color: red; margin-bottom: 15px; font-size: 14px;">{{ error }}</div>
+        {% endif %}
+        <form method="post" action="{{ path('app_coach_update_profile') }}">
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; font-size: 14px; color: #333; margin-bottom: 5px;">Coach ID:</label>
+                <input type="text" value="{{ coach.coach_id }}" readonly style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; background: #f0f0f0;">
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; font-size: 14px; color: #333; margin-bottom: 5px;">Full Name:</label>
+                <input type="text" name="full_name" value="{{ coach.full_name }}" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px;" required>
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; font-size: 14px; color: #333; margin-bottom: 5px;">Email Address:</label>
+                <input type="email" name="email" value="{{ coach.email }}" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px;" required>
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; font-size: 14px; color: #333; margin-bottom: 5px;">Mobile Number:</label>
+                <input type="text" name="mobile_number" value="{{ coach.mobile_number }}" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px;" required>
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; font-size: 14px; color: #333; margin-bottom: 5px;">Gender:</label>
+                <select name="gender" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px;" required>
+                    <option value="Female" {% if coach.gender == 'Female' %}selected{% endif %}>Female</option>
+                    <option value="Male" {% if coach.gender == 'Male' %}selected{% endif %}>Male</option>
+                </select>
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; font-size: 14px; color: #333; margin-bottom: 5px;">Password:</label>
+                <input type="password" name="password" value="" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px;">
+            </div>
+            <button type="submit" style="padding: 10px 20px; background: #1e5f74; color: white; border: none; border-radius: 5px; font-size: 14px; cursor: pointer;">Update</button>
+        </form>
+    </div>
+    <!-- Left Section: Profile Overview -->
+    <div style="flex: 1; background: white; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); border-left: 4px solid #1e5f74; padding: 20px; text-align: center;">
+        <img src="{{ coach.image ? asset(coach.image) : 'https://www.cadre-dirigeant-magazine.com/wp-content/uploads/2022/10/visuel-entreprise-sportif-optez.jpeg' }}" alt="Profile Image" style="width: 150px; height: 150px; border-radius: 50%; margin-bottom: 15px;">
+        <form method="post" action="{{ path('app_coach_upload_photo') }}" enctype="multipart/form-data">
+            <input type="file" name="photo" accept="image/*" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; margin-bottom: 15px;">
+            <button type="submit" style="padding: 10px 20px; background: #1e5f74; color: white; border: none; border-radius: 5px; font-size: 14px; cursor: pointer;">Upload Photo</button>
+        </form>
+        <div style="text-align: left;">
+            <p style="margin: 5px 0; font-size: 14px; color: #333;"><strong style="font-weight: bold;">Coach ID:</strong> {{ coach.coach_id }}</p>
+            <p style="margin: 5px 0; font-size: 14px; color: #333;"><strong style="font-weight: bold;">Full Name:</strong> {{ coach.full_name }}</p>
+            <p style="margin: 5px 0; font-size: 14px; color: #333;"><strong style="font-weight: bold;">Email Address:</strong> {{ coach.email }}</p>
+            <p style="margin: 5px 0; font-size: 14px; color: #333;"><strong style="font-weight: bold;">Mobile Number:</strong> {{ coach.mobile_number }}</p>
+            <p style="margin: 5px 0; font-size: 14px; color: #333;"><strong style="font-weight: bold;">Date Created:</strong> {{ coach.date|date('Y-m-d') }}</p>
+        </div>
+    </div>
+</div>

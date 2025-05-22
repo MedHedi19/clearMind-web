@@ -1,0 +1,90 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block body %}
+    <body>
+        <!-- Top Stats Section -->
+        <div class="stats-container">
+            <div class="stat-card">
+                <h2>{{ stats.activeStaff|default(0) }}</h2>
+                <p>Active Staff</p>
+            </div>
+            <div class="stat-card">
+                <h2>{{ stats.totalPatients|default(0) }}</h2>
+                <p>Total Patients</p>
+            </div>
+            <div class="stat-card">
+                <h2>{{ stats.activePatients|default(0) }}</h2>
+                <p>Active Patients</p>
+            </div>
+            <div class="stat-card">
+                <h2>{{ stats.totalAppointments|default(0) }}</h2>
+                <p>Total Appointments</p>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="charts-container">
+            <!-- Patient's Data Chart -->
+            <div class="chart-card">
+                <h3>New Patients Over Time</h3>
+                {% set maxPatients = 1 %}
+                {% for value in chartData.patient.data %}
+                    {% if value > maxPatients %}
+                        {% set maxPatients = value %}
+                    {% endif %}
+                {% endfor %}
+                <div class="chart-container">
+                    <div class="chart-bars">
+                        {% for i in 0..(chartData.patient.labels|length - 1) %}
+                            {% set height = maxPatients > 0 ? (chartData.patient.data[i] / maxPatients * 100)|round : 0 %}
+                            <div class="bar" style="width: {{ 100 / chartData.patient.labels|length - 2 }}%; height: {{ height }}%;"></div>
+                        {% endfor %}
+                    </div>
+                    <div class="chart-labels">
+                        {% for label in chartData.patient.labels %}
+                            <span>{{ label }}</span>
+                        {% endfor %}
+                    </div>
+                    <div class="y-axis">
+                        {% set step = maxPatients / 5 %}
+                        {% for i in 0..5 %}
+                            <span>{{ (maxPatients - i * step)|round }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Total Payments Over Time Chart -->
+            <div class="chart-card">
+                <h3>Total Payments Over Time</h3>
+                {% set maxPayments = 1 %}
+                {% for value in chartData.payment.data %}
+                    {% if value > maxPayments %}
+                        {% set maxPayments = value %}
+                    {% endif %}
+                {% endfor %}
+                <div class="chart-container">
+                    <div class="chart-bars">
+                        {% for i in 0..(chartData.payment.labels|length - 1) %}
+                            {% set height = maxPayments > 0 ? (chartData.payment.data[i] / maxPayments * 100)|round : 0 %}
+                            <div class="bar" style="width: {{ 100 / chartData.payment.labels|length - 2 }}%; height: {{ height }}%;"></div>
+                        {% endfor %}
+                    </div>
+                    <div class="chart-labels">
+                        {% for label in chartData.payment.labels %}
+                            <span>{{ label }}</span>
+                        {% endfor %}
+                    </div>
+                    <div class="y-axis">
+                        {% set step = maxPayments / 5 %}
+                        {% for i in 0..5 %}
+                            <span>{{ (maxPayments - i * step)|number_format(0, '.', ',') }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </body>
+{% endblock %}

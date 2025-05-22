@@ -148,7 +148,7 @@
                     <button class="logout-btn">Logout</button>
                 </a>
                 <div class="profile">
-                    <img src="https://via.placeholder.com/40x40.png?text=PDP" alt="Profile Picture">
+                    <img src="{{ prof.image|default('/uploads/coach_photos/default.jpg') }}" alt="Profile">
                     <span class="active-dot"></span>
                 </div>
             </div>

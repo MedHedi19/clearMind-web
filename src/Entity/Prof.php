@@ -25,10 +25,8 @@ class Prof
     #[ORM\Column(type: "string", length: 100)]
     private string $password;
 
-   
     #[ORM\Column(type: "string", length: 100, nullable: true)]
     private ?string $full_name = null;
-    
 
     #[ORM\Column(type: "string", length: 500)]
     private string $image;
@@ -39,11 +37,24 @@ class Prof
     #[ORM\Column(type: "date")]
     private \DateTimeInterface $date;
 
+    #[ORM\Column(type: "string", length: 50)]
+    private string $status;
+
+    #[ORM\Column(type: "date", nullable: true)]
+    private ?\DateTimeInterface $modify_date = null;
+
+    #[ORM\Column(type: "date", nullable: true)]
+    private ?\DateTimeInterface $delete_date = null;
+
+    #[ORM\Column(type: "bigint")]
+    private string $mobile_number;
+
     public function getId(): ?int
     {
         return $this->id;
     }
-public function getProf_id()
+
+    public function getProf_id()
     {
         return $this->prof_id;
     }
@@ -122,6 +133,44 @@ public function getProf_id()
     {
         $this->date = $value;
     }
+
+    public function getStatus()
+    {
+        return $this->status;
+    }
+
+    public function setStatus($value)
+    {
+        $this->status = $value;
+    }
+
+    public function getModify_date(): ?\DateTimeInterface
+    {
+        return $this->modify_date;
+    }
+
+    public function setModify_date(?\DateTimeInterface $value)
+    {
+        $this->modify_date = $value;
+    }
+
+    public function getDelete_date(): ?\DateTimeInterface
+    {
+        return $this->delete_date;
+    }
+
+    public function setDelete_date(?\DateTimeInterface $value)
+    {
+        $this->delete_date = $value;
+    }
+
+    public function getMobile_number()
+    {
+        return $this->mobile_number;
+    }
+
+    public function setMobile_number($value)
+    {
+        $this->mobile_number = $value;
+    }
 }
-
-

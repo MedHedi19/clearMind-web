@@ -35,9 +35,12 @@
     </div>
     <!-- Left Section: Profile Overview -->
     <div style="flex: 1; background: white; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); border-left: 4px solid #1e5f74; padding: 20px; text-align: center;">
-        <img src="{{ admin.image|default('https://via.placeholder.com/150x150.png?text=Admin') }}" alt="Profile Image" style="width: 150px; height: 150px; border-radius: 50%; margin-bottom: 15px;">
-        <button style="padding: 10px 20px; background: #1e5f74; color: white; border: none; border-radius: 5px; font-size: 14px; cursor: pointer; margin-bottom: 20px;">Import</button>
-        <div style="text-align: left;">
+        <img src="{{ admin.image}}" alt="Profile Image" style="width: 150px; height: 150px; border-radius: 50%; margin-bottom: 15px;">
+            <form method="post" action="{{ path('app_admin_upload_photo') }}" enctype="multipart/form-data">
+                <input type="file" name="photo" accept="image/*" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; margin-bottom: 15px;">
+                <button type="submit" style="padding: 10px 20px; background: #1e5f74; color: white; border: none; border-radius: 5px; font-size: 14px; cursor: pointer;">Upload Photo</button>
+            </form>  
+            <div style="text-align: left;">
             <p style="margin: 5px 0; font-size: 14px; color: #333;"><strong style="font-weight: bold;">Admin ID:</strong> {{ admin.admin_id }}</p>
             <p style="margin: 5px 0; font-size: 14px; color: #333;"><strong style="font-weight: bold;">Username:</strong> {{ admin.username }}</p>
             <p style="margin: 5px 0; font-size: 14px; color: #333;"><strong style="font-weight: bold;">Email Address:</strong> {{ admin.email }}</p>

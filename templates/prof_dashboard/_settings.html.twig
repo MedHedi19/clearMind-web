@@ -38,7 +38,7 @@
       
     <!-- Left Section: Profile Overview -->
     <div style="flex: 1; background: white; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); border-left: 4px solid #1e5f74; padding: 20px; text-align: center;">
-<form method="POST" action="{{ path('prof_upload_image', {'id': prof.id}) }}" enctype="multipart/form-data">
+<form method="POST" action="{{ path('app_prof_update_profile', {'id': prof.id}) }}" enctype="multipart/form-data">
     <div style="text-align: center;">
 <img id="profileImage" src="{{ prof.image ? asset('uploads/profils/' ~ prof.image) : 'https://via.placeholder.com/150x150.png?text=Prof' }}" alt="Profile Image" style="width: 150px; height: 150px; border-radius: 50%; margin-bottom: 15px;">
 

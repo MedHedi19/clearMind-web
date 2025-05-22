@@ -28,7 +28,7 @@ class PatientLoginController extends AbstractController
                 $session->set('patient', [
                     'id' => $patient->getId(),
                     'full_name' => $patient->getFull_name(),
-                    'patient_id' => $patient->getPatient_Id(),
+                    'patient_id' => $patient->getPatientId(),
                 ]);
                 return $this->redirectToRoute('app_patient_dashboard');
             }

@@ -1,125 +1,104 @@
 <?php
-
 namespace App\Entity;
 
-use App\Repository\CoursRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: CoursRepository::class)]
+#[ORM\Entity]
+#[ORM\Table(name: 'cours')]
 class Cours
 {
-   
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(type: 'integer')]
     private ?int $id = null;
 
-    #[ORM\Column(type: 'string', length: 100)]
-    private string $titre;
+    #[ORM\Column(type: 'string', length: 255)]
+    private ?string $title = null;
 
-    #[ORM\Column(type: 'text')]
-    private string $description;
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $description = null;
+
+    #[ORM\ManyToOne(targetEntity: Prof::class)]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Prof $prof = null;
+
+    #[ORM\ManyToOne(targetEntity: Patient::class, inversedBy: 'courses')]
+    #[ORM\JoinColumn(nullable: true)]
+    private ?Patient $patient = null;
 
     #[ORM\Column(type: 'datetime')]
-    private \DateTimeInterface $dateDebut;
+    private ?\DateTime $createdAt = null;
+#[ORM\Column(type: 'string', length: 255, nullable: true)]
+private ?string $video = null;
 
-    #[ORM\Column(type: 'datetime')]
-    private \DateTimeInterface $dateFin;
+public function getVideo(): ?string
+{
+    return $this->video;
+}
 
-   
-
-    #[ORM\Column(type: 'string', length: 50)]
-    private string $code;
-
-    #[ORM\Column(type: 'string', length: 50)]
-    private string $niveau;
-
-    #[ORM\Column(type: 'string', length: 100)]
-    private string $enseignant;
-
-    // === GETTERS & SETTERS ===
+public function setVideo(?string $video): self
+{
+    $this->video = $video;
+    return $this;
+}
 
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getTitre(): string
+    public function getTitle(): ?string
     {
-        return $this->titre;
+        return $this->title;
     }
 
-    public function setTitre(string $titre): self
+    public function setTitle(string $title): self
     {
-        $this->titre = $titre;
+        $this->title = $title;
         return $this;
     }
 
-    public function getDescription(): string
+    public function getDescription(): ?string
     {
         return $this->description;
     }
 
-    public function setDescription(string $description): self
+    public function setDescription(?string $description): self
     {
         $this->description = $description;
         return $this;
     }
 
-    public function getDateDebut(): \DateTimeInterface
+    public function getProf(): ?Prof
     {
-        return $this->dateDebut;
+        return $this->prof;
     }
 
-    public function setDateDebut(\DateTimeInterface $dateDebut): self
+    public function setProf(?Prof $prof): self
     {
-        $this->dateDebut = $dateDebut;
+        $this->prof = $prof;
         return $this;
     }
 
-    public function getDateFin(): \DateTimeInterface
+    public function getPatient(): ?Patient
     {
-        return $this->dateFin;
+        return $this->patient;
     }
 
-    public function setDateFin(\DateTimeInterface $dateFin): self
+    public function setPatient(?Patient $patient): self
     {
-        $this->dateFin = $dateFin;
+        $this->patient = $patient;
         return $this;
     }
 
-   
-
-    public function getCode(): string
+    public function getCreatedAt(): ?\DateTime
     {
-        return $this->code;
+        return $this->createdAt;
     }
 
-    public function setCode(string $code): self
+    public function setCreatedAt(\DateTime $createdAt): self
     {
-        $this->code = $code;
-        return $this;
-    }
-
-    public function getNiveau(): string
-    {
-        return $this->niveau;
-    }
-
-    public function setNiveau(string $niveau): self
-    {
-        $this->niveau = $niveau;
-        return $this;
-    }
-
-    public function getEnseignant(): string
-    {
-        return $this->enseignant;
-    }
-
-    public function setEnseignant(string $enseignant): self
-    {
-        $this->enseignant = $enseignant;
+        $this->createdAt = $createdAt;
         return $this;
     }
 }

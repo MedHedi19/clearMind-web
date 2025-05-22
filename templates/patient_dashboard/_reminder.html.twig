@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard Patient{% endblock %}
+
+{% block body %}
+    <div class="container mx-auto p-4">
+        <h1 class="text-2xl font-bold mb-4">Dashboard Patient</h1>
+
+        {% for message in app.flashes('success') %}
+            <div class="bg-green-100 text-green-800 p-4 mb-4 rounded">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        <h2 class="text-xl font-semibold mb-2">Créer un rappel</h2>
+        {{ form_start(form, {'attr': {'class': 'space-y-4'}}) }}
+            <div>
+                {{ form_label(form.message) }}
+                {{ form_widget(form.message, {'attr': {'class': 'w-full p-2 border rounded'}}) }}
+                {{ form_errors(form.message) }}
+            </div>
+            <div>
+                {{ form_label(form.type) }}
+                {{ form_widget(form.type, {'attr': {'class': 'w-full p-2 border rounded'}}) }}
+                {{ form_errors(form.type) }}
+            </div>
+            <div>
+                {{ form_label(form.scheduledTime) }}
+                {{ form_widget(form.scheduledTime, {'attr': {'class': 'w-full p-2 border rounded'}}) }}
+                {{ form_errors(form.scheduledTime) }}
+            </div>
+            <div>
+                {{ form_label(form.phoneNumber) }}
+                {{ form_widget(form.phoneNumber, {'attr': {'class': 'w-full p-2 border rounded'}}) }}
+                {{ form_errors(form.phoneNumber) }}
+            </div>
+            <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
+                Créer le rappel
+            </button>
+        {{ form_end(form) }}
+
+        <h2 class="text-xl font-semibold mt-6 mb-2">Liste des rappels</h2>
+        <table class="w-full border-collapse border">
+            <thead>
+                <tr class="bg-gray-200">
+                    <th class="border p-2">Message</th>
+                    <th class="border p-2">Type</th>
+                    <th class="border p-2">Horaire</th>
+                    <th class="border p-2">Numéro</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reminder in reminders %}
+                    <tr>
+                        <td class="border p-2">{{ reminder.message }}</td>
+                        <td class="border p-2">{{ reminder.type == 'medication' ? 'Médicament' : 'Rendez-vous' }}</td>
+                        <td class="border p-2">{{ reminder.scheduledTime|date('d/m/Y H:i') }}</td>
+                        <td class="border p-2">{{ reminder.phoneNumber }}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="4" class="border p-2 text-center">Aucun rappel trouvé.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

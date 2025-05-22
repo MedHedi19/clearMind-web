@@ -1,76 +1,34 @@
-  <div style="display:flex ; align-items: center; justify-content: space-between;">
-  <!-- Patients Table Section -->
-    <div style="background-color: white; border: 1px solid #ddd; border-radius: 10px; padding: 20px; width: 70%; margin-right: 20px;">
-        <h3 style="margin: 0 0 10px;">Patients</h3>
-        <table style="width: 100%; border-collapse: collapse;">
-            <thead>
-                <tr style="background-color: #1e5f74; color: white;">
-                    <th style="padding: 10px; text-align: left;">Patient ID</th>
-                    <th style="padding: 10px; text-align: left;">Name</th>
-                    <th style="padding: 10px; text-align: left;">Gender</th>
-                    <th style="padding: 10px; text-align: left;">Status</th>
-                    <th style="padding: 10px; text-align: left;">Price</th>
-                    <th style="padding: 10px; text-align: left;">Doctor</th>
-                    <th style="padding: 10px; text-align: left;">Date</th>
+<div style="background-color: white; border: 1px solid #ddd; border-radius: 10px; padding: 20px;">
+    <h3 style="margin: 0 0 10px;">Patients</h3>
+    {% for message in app.flashes('error') %}
+        <div style="color: red; margin-bottom: 10px;">{{ message }}</div>
+    {% endfor %}
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="background-color: #1e5f74; color: white;">
+                <th style="padding: 10px; text-align: left;">Patient ID</th>
+                <th style="padding: 10px; text-align: left;">Name</th>
+                <th style="padding: 10px; text-align: left;">Gender</th>
+                <th style="padding: 10px; text-align: left;">Status</th>
+                <th style="padding: 10px; text-align: left;">Price</th>
+                <th style="padding: 10px; text-align: left;">Payment Date</th>
+                <th style="padding: 10px; text-align: left;">Calculate</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for data in paymentData %}
+                <tr style="border-bottom: 1px solid #ddd; background-color: {{ data[0].status_pay == 'Paid' ? '#e6ffe6' : '#ffe6e6' }};">
+                    <td style="padding: 10px;">{{ data[0].patient_id }}</td>
+                    <td style="padding: 10px;">{{ data[0].full_name }}</td>
+                    <td style="padding: 10px;">{{ data[0].gender }}</td>
+                    <td style="padding: 10px;">{{ data[0].status_pay }}</td>
+                    <td style="padding: 10px;">{{ data.total_price ? data.total_price ~ ' dt' : '-' }}</td>
+                    <td style="padding: 10px;">{{ data.date_pay ? data.date_pay|date('Y-m-d') : '-' }}</td>
+                    <td style="padding: 10px;">
+                        <button onclick="setPrice('{{ data[0].patient_id }}', '{{ path('app_admin_calculate_price', {'patientId': data[0].patient_id}) }}')" style="padding: 5px 10px; background-color: #1e5f74; color: white; border: none; border-radius: 5px; cursor: pointer;">Calculate</button>
+                    </td>
                 </tr>
-            </thead>
-            <tbody>
-                <tr style="border-bottom: 1px solid #ddd;">
-                    <td style="padding: 10px;">123456789</td>
-                    <td style="padding: 10px;">sdhfhgkl</td>
-                    <td style="padding: 10px;">Female</td>
-                    <td style="padding: 10px;">Paid</td>
-                    <td style="padding: 10px;">132 dt</td>
-                    <td style="padding: 10px;"></td>
-                    <td style="padding: 10px;">2025-02-19</td>
-                </tr>
-                <tr style="border-bottom: 1px solid #ddd;">
-                    <td style="padding: 10px;">4123231</td>
-                    <td style="padding: 10px;">FEFZE</td>
-                    <td style="padding: 10px;">Female</td>
-                    <td style="padding: 10px;">Paid</td>
-                    <td style="padding: 10px;">400 dt</td>
-                    <td style="padding: 10px;">123</td>
-                    <td style="padding: 10px;">2025-02-20</td>
-                </tr>
-                <tr style="border-bottom: 1px solid #ddd;">
-                    <td style="padding: 10px;">321</td>
-                    <td style="padding: 10px;">eazdh</td>
-                    <td style="padding: 10px;">Male</td>
-                    <td style="padding: 10px;">Paid</td>
-                    <td style="padding: 10px;">184.5dt</td>
-                    <td style="padding: 10px;">123</td>
-                    <td style="padding: 10px;">2025-02-20</td>
-                </tr>
-                <tr style="border-bottom: 1px solid #ddd;">
-                    <td style="padding: 10px;">21</td>
-                    <td style="padding: 10px;">GSFEDS</td>
-                    <td style="padding: 10px;">Female</td>
-                    <td style="padding: 10px;">unpaid</td>
-                    <td style="padding: 10px;">-184.5dt</td>
-                    <td style="padding: 10px;">123</td>
-                    <td style="padding: 10px;">2025-02-20</td>
-                </tr>
-                <tr style="border-bottom: 1px solid #ddd;">
-                    <td style="padding: 10px;">5342</td>
-                    <td style="padding: 10px;">FDSQ</td>
-                    <td style="padding: 10px;">Male</td>
-                    <td style="padding: 10px;">unpaid</td>
-                    <td style="padding: 10px;">-410 dt</td>
-                    <td style="padding: 10px;">123</td>
-                    <td style="padding: 10px;">2025-03-20</td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-
-    <!-- Summary Section -->
-    <div style="background-color: white; border: 1px solid #ddd; border-radius: 10px; padding: 20px; width: 25%; text-align: center;">
-        <div style="background-color: #333; border-radius: 50%; width: 100px; height: 100px; margin: 0 auto 20px;"></div>
-        <p style="margin: 5px 0;"><strong>Patient ID:</strong></p>
-        <p style="margin: 5px 0;"><strong>Patient Name:</strong></p>
-        <p style="margin: 5px 0;"><strong>Doctor:</strong></p>
-        <p style="margin: 5px 0;"><strong>Date:</strong></p>
-        <button style="background-color: #1e5f74; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-top: 20px;">Check-Out</button>
-    </div>
-  </div>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
