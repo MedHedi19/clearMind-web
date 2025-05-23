@@ -9,9 +9,11 @@ use Doctrine\ORM\Mapping as ORM;
 class Coach
 {
 
-    #[ORM\Id]
+   #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: "AUTO")]
     #[ORM\Column(type: "integer")]
-    private int $id;
+    private ?int $id = null;
+
 
     #[ORM\Column(type: "string", length: 50)]
     private string $coach_id;
@@ -34,8 +36,8 @@ class Coach
     #[ORM\Column(type: "string", length: 200)]
     private string $address;
 
-    #[ORM\Column(type: "string", length: 500)]
-    private string $image;
+      #[ORM\Column(type: "string", length: 500, nullable: true)]
+    private ?string $image = null;
 
     #[ORM\Column(type: "date")]
     private \DateTimeInterface $date;
@@ -43,8 +45,8 @@ class Coach
     #[ORM\Column(type: "date")]
     private \DateTimeInterface $modify_date;
 
-    #[ORM\Column(type: "date")]
-    private \DateTimeInterface $delete_date;
+    #[ORM\Column(type: "date", nullable: true)]
+    private ?\DateTimeInterface $delete_date = null;
 
     #[ORM\Column(type: "string", length: 50)]
     private string $status;

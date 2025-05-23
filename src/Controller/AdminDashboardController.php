@@ -590,4 +590,178 @@ public function editProf(Request $request, Prof $prof, EntityManagerInterface $e
         ]);
     }
 
+   #[Route('/patient/{id}/edit', name: 'app_patient_edit', methods: ['GET', 'POST'])]
+    public function editPatient(Request $request, Patient $patient, EntityManagerInterface $entityManager): Response
+    {
+        if ($request->isMethod('POST')) {
+            $patient->setPatient_id($request->request->get('patient_id'));
+            $patient->setFull_name($request->request->get('full_name'));
+            $patient->setGender($request->request->get('gender'));
+            $patient->setMobile_number($request->request->get('mobile_number'));
+            $patient->setAddress($request->request->get('address'));
+            $patient->setDate_modify(new \DateTime());
+            $patient->setStatus($request->request->get('status'));
+            $entityManager->flush();
+            $this->logger->info('Patient ID ' . $patient->getId() . ' updated');
+
+            return $this->redirect($request->headers->get('referer'));
+        }
+
+        return $this->render('patient/_patient.html.twig', [
+            'patient' => $patient,
+        ]);
+    }
+   #[Route('/patient/{id}/delete', name: 'app_patient_delete', methods: ['POST'])]
+    public function deletePatient(Request $request, Patient $patient, EntityManagerInterface $entityManager, SessionInterface $session): Response
+    {
+        if ($this->isCsrfTokenValid('delete' . $patient->getId(), $request->request->get('_token'))) {
+            $entityManager->remove($patient);
+            $entityManager->flush();
+            $this->logger->info('Patient ID ' . $patient->getId() . ' deleted');
+        } else {
+            $this->addFlash('error', 'Invalid CSRF token.');
+        }
+
+        return $this->redirect($request->headers->get('referer'));
+    }
+
+
+   #[Route('/admin/add', name: 'app_admin_add', methods: ['POST'])]
+    public function addAdmin(Request $request, EntityManagerInterface $entityManager, SessionInterface $session): Response
+    {
+        if ($this->isCsrfTokenValid('add_admin', $request->request->get('_token'))) {
+            $admin = new Admin();
+            $admin->setEmail($request->request->get('email'));
+            $admin->setUsername($request->request->get('username'));
+            $admin->setPassword($request->request->get('password')); // Consider hashing the password
+            $admin->setFull_name($request->request->get('full_name'));
+            $admin->setGender($request->request->get('gender'));
+            $admin->setDate(new \DateTime());
+
+            $entityManager->persist($admin);
+            $entityManager->flush();
+            $this->logger->info('Admin ID ' . $admin->getAdmin_id() . ' created');
+
+            return $this->redirect($request->headers->get('referer'));
+        }
+
+        $this->addFlash('error', 'Invalid CSRF token.');
+        return $this->redirect($request->headers->get('referer'));
+    }
+ #[Route('/doctor/add', name: 'app_doctor_add', methods: ['POST'])]
+    public function addDoctor(Request $request, EntityManagerInterface $entityManager, SessionInterface $session): Response
+    {
+        if ($this->isCsrfTokenValid('add_doctor', $request->request->get('_token'))) {
+            $doctor = new Doctor();
+            $doctor->setFull_name($request->request->get('full_name'));
+            $doctor->setGender($request->request->get('gender'));
+            $doctor->setMobile_number($request->request->get('mobile_number'));
+            $doctor->setEmail($request->request->get('email'));
+            $doctor->setSpecialized($request->request->get('specialized'));
+            $doctor->setPassword($request->request->get('password')); // Consider hashing the password
+            $doctor->setStatus($request->request->get('status'));
+            $doctor->setDoctor_id('DID-' . str_pad(mt_rand(1, 50), 5, '0', STR_PAD_LEFT)); // Generate unique doctor_id
+            $doctor->setDate(new \DateTime());
+            $doctor->setModify_date(new \DateTime());
+            $doctor->setAddress($request->request->get('address'));
+            $doctor->setImage(null);
+
+            $entityManager->persist($doctor);
+            $entityManager->flush();
+            $this->logger->info('Doctor ID ' . $doctor->getId() . ' created');
+
+            return $this->redirect($request->headers->get('referer'));
+        }
+
+        $this->addFlash('error', 'Invalid CSRF token.');
+        return $this->redirect($request->headers->get('referer'));
+    }
+
+  #[Route('/coach/add', name: 'app_coach_add', methods: ['POST'])]
+    public function addCoach(Request $request, EntityManagerInterface $entityManager, SessionInterface $session): Response
+    {
+        if ($this->isCsrfTokenValid('add_coach', $request->request->get('_token'))) {
+            $coach = new Coach();
+            $coach->setFull_name($request->request->get('full_name'));
+            $coach->setGender($request->request->get('gender'));
+            $coach->setMobile_number($request->request->get('mobile_number'));
+            $coach->setEmail($request->request->get('email'));
+            $coach->setPassword($request->request->get('password')); // Consider hashing the password
+            $coach->setAddress($request->request->get('address'));
+            $coach->setStatus($request->request->get('status'));
+            $coach->setCoach_id('COACH000' . str_pad(mt_rand(1, 50), 5, '0', STR_PAD_LEFT)); // Generate unique coach_id
+            $coach->setDate(new \DateTime());
+            $coach->setModify_date(new \DateTime());
+            $coach->setImage(null);
+
+            $entityManager->persist($coach);
+            $entityManager->flush();
+            $this->logger->info('Coach ID ' . $coach->getId() . ' created');
+
+            return $this->redirect($request->headers->get('referer'));
+        }
+
+        $this->addFlash('error', 'Invalid CSRF token.');
+        return $this->redirect($request->headers->get('referer'));
+    }
+ #[Route('/prof/add', name: 'app_prof_add', methods: ['POST'])]
+    public function addProf(Request $request, EntityManagerInterface $entityManager, SessionInterface $session): Response
+    {
+        if ($this->isCsrfTokenValid('add_prof', $request->request->get('_token'))) {
+            $prof = new Prof();
+            $prof->setFull_name($request->request->get('full_name'));
+            $prof->setGender($request->request->get('gender'));
+            $prof->setMobile_number($request->request->get('mobile_number'));
+            $prof->setEmail($request->request->get('email'));
+            $prof->setUsername($request->request->get('username'));
+            $prof->setPassword($request->request->get('password')); // Consider hashing the password
+            $prof->setStatus($request->request->get('status'));
+            $prof->setProf_id(  str_pad(mt_rand(1, 99999), 5, '0', STR_PAD_LEFT)); // Generate unique prof_id
+            $prof->setDate(new \DateTime());
+            $prof->setImage(null);
+
+            $entityManager->persist($prof);
+            $entityManager->flush();
+            $this->logger->info('Professor ID ' . $prof->getId() . ' created');
+
+            return $this->redirect($request->headers->get('referer'));
+        }
+
+        $this->addFlash('error', 'Invalid CSRF token.');
+        return $this->redirect($request->headers->get('referer'));
+    }
+
+      #[Route('/patient/add', name: 'app_patient_add', methods: ['POST'])]
+    public function addPatient(Request $request, EntityManagerInterface $entityManager, SessionInterface $session): Response
+    {
+        if ($this->isCsrfTokenValid('add_patient', $request->request->get('_token'))) {
+            $patient = new Patient();
+            $patient->setFull_name($request->request->get('full_name'));
+            $patient->setGender($request->request->get('gender'));
+            $patient->setMobile_number($request->request->get('mobile_number'));
+            $patient->setAddress($request->request->get('address'));
+            $patient->setPassword($request->request->get('password')); // Password added
+            $patient->setDate(new \DateTime($request->request->get('date')));
+            $patient->setDate_modify(new \DateTime());
+            $patient->setStatus($request->request->get('status'));
+            $patient->setPatient_id('PAT' . str_pad(mt_rand(1, 99999), 5, '0', STR_PAD_LEFT)); // Generate unique patient_id
+            $patient->setImage(null);
+            $patient->setDescription(null);
+            $patient->setDiagnosis(null);
+            $patient->setTreatment(null);
+            $patient->setDoctor(null);
+            $patient->setSpecialized(null);
+            $patient->setFirst_time(null);
+            $patient->setStatus_pay(null);
+            $patient->setPrice(null);
+
+            $entityManager->persist($patient);
+            $entityManager->flush();
+            $this->logger->info('Patient ID ' . $patient->getId() . ' created');
+
+            return $this->redirect($request->headers->get('referer'));
+        }
+
+        return $this->redirect($request->headers->get('referer'));
+    }
 }

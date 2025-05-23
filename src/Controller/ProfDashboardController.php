@@ -2,6 +2,11 @@
 
 namespace App\Controller;
 
+use App\Entity\Appointment;
+use App\Entity\Coach;
+use App\Entity\Doctor;
+use App\Entity\Patient;
+use App\Entity\Payment;
 use App\Entity\Prof;
 use Psr\Log\LoggerInterface;
 use Doctrine\ORM\EntityManagerInterface;
@@ -21,7 +26,7 @@ final class ProfDashboardController extends AbstractController
     }
 
      #[Route('/prof/profDashboard', name: 'app_prof_dashboard')]
-    public function dashboard(SessionInterface $session): Response
+    public function dashboard(SessionInterface $session, EntityManagerInterface $em): Response
     {
         $prof = $session->get('prof', []);
 
@@ -29,9 +34,70 @@ final class ProfDashboardController extends AbstractController
             $this->logger->warning('No prof data in session, redirecting to login');
             return $this->redirectToRoute('app_prof_login');
         }
+  // Compute chartData for the home section
+        $chartData = [];
+        $stats = [];
+
+        // Stats for top section
+        $stats['activeStaff'] = $em->getRepository(Doctor::class)->count(['status' => 'Active']) +
+                                $em->getRepository(Prof::class)->count(['status' => 'Active']) +
+                                $em->getRepository(Coach::class)->count(['status' => 'Active']);
+        $stats['totalPatients'] = $em->getRepository(Patient::class)->count([]);
+        $stats['activePatients'] = $em->getRepository(Patient::class)->count(['status' => 'Active']);
+        $stats['totalAppointments'] = $em->getRepository(Appointment::class)->count(['date_delete' => null]);
+
+        // Patient chart data (new patients per month over the last 6 months)
+        $patientData = [];
+        $labels = [];
+        $currentDate = new \DateTime();
+        for ($i = 5; $i >= 0; $i--) {
+            $date = (clone $currentDate)->modify("-$i months");
+            $monthStart = $date->modify('first day of this month')->format('Y-m-d');
+            $monthEnd = $date->modify('last day of this month')->format('Y-m-d');
+            $count = $em->createQueryBuilder()
+                ->select('COUNT(p.id)')
+                ->from(Patient::class, 'p')
+                ->where('p.date >= :start AND p.date <= :end')
+                ->setParameter('start', $monthStart)
+                ->setParameter('end', $monthEnd)
+                ->getQuery()
+                ->getSingleScalarResult();
+            $patientData[] = $count;
+            $labels[] = $date->format('M Y');
+        }
+        $chartData['patient'] = [
+            'labels' => $labels,
+            'data' => $patientData,
+        ];
+
+        // Payment chart data (total payments per month over the last 6 months)
+        $paymentData = [];
+        $labels = [];
+        $currentDate = new \DateTime();
+        for ($i = 5; $i >= 0; $i--) {
+            $date = (clone $currentDate)->modify("-$i months");
+            $monthStart = $date->modify('first day of this month')->format('Y-m-d');
+            $monthEnd = $date->modify('last day of this month')->format('Y-m-d');
+            $total = $em->createQueryBuilder()
+                ->select('COALESCE(SUM(pay.total_price), 0)')
+                ->from(Payment::class, 'pay')
+                ->where('pay.date_pay >= :start AND pay.date_pay <= :end')
+                ->setParameter('start', $monthStart)
+                ->setParameter('end', $monthEnd)
+                ->getQuery()
+                ->getSingleScalarResult();
+            $paymentData[] = $total;
+            $labels[] = $date->format('M Y');
+        }
+        $chartData['payment'] = [
+            'labels' => $labels,
+            'data' => $paymentData,
+        ];
 
         return $this->render('prof_dashboard/index.html.twig', [
-            'prof' => $prof,
+            'prof' => $prof,            
+            'stats' => $stats,
+            'chartData' => $chartData,
         ]);
     }    
 
@@ -47,6 +113,7 @@ public function loadSection(
         $logger->warning('No prof data or prof_id in session, redirecting to login');
         return $this->redirectToRoute('app_prof_login');
     }
+        $patients = [];
 
     $profId = $prof['prof_id'];
     $logger->info("Fetching Prof with prof_id: $profId");
@@ -56,7 +123,73 @@ public function loadSection(
         return $this->redirectToRoute('app_prof_login'); // Or handle differently
     }
 
-    $template = match ($section) {
+        $stats = [];
+        $chartData = [];
+
+    if ($section === 'home') {
+            // Stats for top section
+            $stats['activeStaff'] = $em->getRepository(Doctor::class)->count(['status' => 'Active']) +
+                                    $em->getRepository(Prof::class)->count(['status' => 'Active']) +
+                                    $em->getRepository(Coach::class)->count(['status' => 'Active']);
+            $stats['totalPatients'] = $em->getRepository(Patient::class)->count([]);
+            $stats['activePatients'] = $em->getRepository(Patient::class)->count(['status' => 'Active']);
+            $stats['totalAppointments'] = $em->getRepository(Appointment::class)->count(['date_delete' => null]);
+
+            // Patient chart data (new patients per month over the last 6 months)
+            $patientData = [];
+            $labels = [];
+            $currentDate = new \DateTime();
+            for ($i = 5; $i >= 0; $i--) {
+                $date = (clone $currentDate)->modify("-$i months");
+                $monthStart = $date->modify('first day of this month')->format('Y-m-d');
+                $monthEnd = $date->modify('last day of this month')->format('Y-m-d');
+                $count = $em->createQueryBuilder()
+                    ->select('COUNT(p.id)')
+                    ->from(Patient::class, 'p')
+                    ->where('p.date >= :start AND p.date <= :end')
+                    ->setParameter('start', $monthStart)
+                    ->setParameter('end', $monthEnd)
+                    ->getQuery()
+                    ->getSingleScalarResult();
+                $patientData[] = $count;
+                $labels[] = $date->format('M Y');
+            }
+            $chartData['patient'] = [
+                'labels' => $labels,
+                'data' => $patientData,
+            ];
+
+            // Payment chart data (total payments per month over the last 6 months)
+            $paymentData = [];
+            $labels = [];
+            $currentDate = new \DateTime();
+            for ($i = 5; $i >= 0; $i--) {
+                $date = (clone $currentDate)->modify("-$i months");
+                $monthStart = $date->modify('first day of this month')->format('Y-m-d');
+                $monthEnd = $date->modify('last day of this month')->format('Y-m-d');
+                $total = $em->createQueryBuilder()
+                    ->select('COALESCE(SUM(pay.total_price), 0)')
+                    ->from(Payment::class, 'pay')
+                    ->where('pay.date_pay >= :start AND pay.date_pay <= :end')
+                    ->setParameter('start', $monthStart)
+                    ->setParameter('end', $monthEnd)
+                    ->getQuery()
+                    ->getSingleScalarResult();
+                $paymentData[] = $total;
+                $labels[] = $date->format('M Y');
+            }
+            $chartData['payment'] = [
+                'labels' => $labels,
+                'data' => $paymentData,
+            ];
+        }
+if ($section === 'student') {
+    $patients = $em->getRepository(Patient::class)->findAll();
+    $logger->info('Loaded ' . count($patients) . ' patients from the database');
+    $renderData['patients'] = $patients;
+}
+    $template = match ($section) 
+    {
         'home' => 'prof_dashboard/_home.html.twig',
         'student' => 'prof_dashboard/_student.html.twig',
         'cours' => 'prof_dashboard/_cours.html.twig',
@@ -66,10 +199,15 @@ public function loadSection(
 
     return $this->render($template, [
         'prof' => $fullProf,
+        'patients'=>$patients,
+        
+            'stats' => $stats,
+            'chartData' => $chartData,
     ]);
 }
-      
-    
+
+
+
 #[Route('/prof/update-profile', name: 'app_prof_update_profile', methods: ['POST'])]
 public function updateProfile(Request $request, SessionInterface $session, EntityManagerInterface $em, LoggerInterface $logger): Response
 {

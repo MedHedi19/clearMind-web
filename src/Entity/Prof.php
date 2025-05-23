@@ -28,8 +28,8 @@ class Prof
     #[ORM\Column(type: "string", length: 100, nullable: true)]
     private ?string $full_name = null;
 
-    #[ORM\Column(type: "string", length: 500)]
-    private string $image;
+     #[ORM\Column(type: "string", length: 500, nullable: true)]
+    private ?string $image = null;
 
     #[ORM\Column(type: "string", length: 50)]
     private string $gender;
@@ -40,6 +40,7 @@ class Prof
     #[ORM\Column(type: "string", length: 50)]
     private string $status;
 
+    
     #[ORM\Column(type: "date", nullable: true)]
     private ?\DateTimeInterface $modify_date = null;
 

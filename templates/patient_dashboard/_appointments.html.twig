@@ -2,17 +2,6 @@
 
 {% block body %}
 <div style="padding: 20px;">
-    <!-- Flash Messages -->
-    {% for message in app.flashes('success') %}
-        <div style="padding: 10px; background: #4caf50; color: white; border-radius: 5px; margin-bottom: 15px;">
-            {{ message }}
-        </div>
-    {% endfor %}
-    {% for message in app.flashes('error') %}
-        <div style="padding: 10px; background: #f44336; color: white; border-radius: 5px; margin-bottom: 15px;">
-            {{ message }}
-        </div>
-    {% endfor %}
 
     <div style="display: flex; flex: 1; padding: 20px; gap: 20px;">
         <!-- Left Section: Appointments -->

@@ -12,15 +12,14 @@ class Task
     #[ORM\Column(type: 'integer')]
     private ?int $id = null;
 
-    #[ORM\ManyToOne(targetEntity: Program::class, inversedBy: 'tasks')]
-    #[ORM\JoinColumn(nullable: false)]
-    private ?Program $program = null;
+    #[ORM\Column(type: 'integer')]
+    private int $patient_id;
 
     #[ORM\Column(type: 'string', length: 255)]
     private string $description;
 
-    #[ORM\Column(type: 'integer')]
-    private int $order;
+    #[ORM\Column(type: 'integer', name: 'task_order')]
+    private int $task_order;
 
     #[ORM\Column(type: 'boolean')]
     private bool $isCompleted = false;
@@ -30,14 +29,14 @@ class Task
         return $this->id;
     }
 
-    public function getProgram(): ?Program
+    public function getPatientId(): int
     {
-        return $this->program;
+        return $this->patient_id;
     }
 
-    public function setProgram(?Program $program): self
+    public function setPatientId(int $patient_id): self
     {
-        $this->program = $program;
+        $this->patient_id = $patient_id;
         return $this;
     }
 
@@ -52,14 +51,14 @@ class Task
         return $this;
     }
 
-    public function getOrder(): int
+    public function getTaskOrder(): int
     {
-        return $this->order;
+        return $this->task_order;
     }
 
-    public function setOrder(int $order): self
+    public function setTaskOrder(int $task_order): self
     {
-        $this->order = $order;
+        $this->task_order = $task_order;
         return $this;
     }
 

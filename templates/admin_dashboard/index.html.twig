@@ -190,6 +190,17 @@ function closeModal(modalId) {
     document.getElementById(modalId).style.display = 'none';
 }
 
+function showEditModal(id, patientId, fullName, gender, mobileNumber, address, date, status) {
+    document.getElementById('editId-patient').value = id;
+    document.getElementById('editPatientId-patient').value = patientId;
+    document.getElementById('editFullName-patient').value = fullName;
+    document.getElementById('editGender-patient').value = gender;
+    document.getElementById('editMobileNumber-patient').value = mobileNumber;
+    document.getElementById('editAddress-patient').value = address;
+    document.getElementById('editStatus-patient').value = status;
+    document.getElementById('editForm-patient').action = '/patient/' + id + '/edit';
+    document.getElementById('editModal-patient').style.display = 'block';
+}
 // Close modal when clicking outside of it
 window.onclick = function(event) {
     var modals = document.getElementsByClassName('modal');
@@ -320,8 +331,21 @@ function openEditModal(type, id, name, gender, mobileOrEmail, extra, status) {
     document.getElementById(modalId).style.display = 'block';
 }
 
-
-
+function openAddCoachModal() {
+    document.getElementById('addModal-coach').style.display = 'block';
+}
+function openAddProfModal() {
+    document.getElementById('addModal-prof').style.display = 'block';
+}
+function openAddAdminModal() {
+    document.getElementById('addModal-admin').style.display = 'block';
+}
+function openAddDoctorModal() {
+    document.getElementById('addModal-doctor').style.display = 'block';
+}
+function openAddPatientModal() {
+    document.getElementById('addModal-patient').style.display = 'block';
+}
 
 
     </script>

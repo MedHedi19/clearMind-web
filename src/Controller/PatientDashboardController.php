@@ -9,8 +9,9 @@ use App\Entity\Coach;
 use App\Entity\Message;
 use App\Entity\Payment;
 use App\Entity\Post;
+use App\Entity\Review;
+use App\Entity\Task;
 use Doctrine\ORM\EntityManagerInterface;
-use GuzzleHttp\Client;
 use Psr\Log\LoggerInterface;
 use Stripe\Stripe;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -21,7 +22,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Stripe\Checkout\Session;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Psr\Http\Client\ClientInterface;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
@@ -77,7 +77,7 @@ final class PatientDashboardController extends AbstractController
 
         $doctors = [];
         $postsWithCoachNames = [];
-        if ($section === 'staff' || $section === 'appointments') {
+        if ( $section === 'appointments') {
             $doctors = $em->getRepository(Doctor::class)->findBy(['delete_date' => null]);
             $this->logger->info('Fetched ' . count($doctors) . ' doctors for ' . $section . ' section');
         } elseif ($section === 'motivation') {
@@ -91,7 +91,7 @@ final class PatientDashboardController extends AbstractController
                 ];
             }
         }
-
+ $tasks = [];
         $patientRecords = [];
         $appointments = [];
         if ($section === 'home') {
@@ -139,10 +139,16 @@ final class PatientDashboardController extends AbstractController
                 $chatbotResponse = $this->getOllamaResponse($userInput);
             }
         }
-
+elseif ($section === 'activity') {
+            $tasks = $em->getRepository(className: Task::class)->findBy(
+                ['patient_id' => $patient['patient_id']],
+                ['task_order' => 'ASC']
+            );
+            $this->logger->info('Fetched ' . count($tasks) . ' tasks for patient ID ' . $patient['patient_id'] . ' in activity section');
+        }
         $template = match ($section) {
             'home' => 'patient_dashboard/_home.html.twig',
-            'staff' => 'patient_dashboard/_staff.html.twig',
+            'review' => 'patient_dashboard/_review.html.twig',
             'appointments' => 'patient_dashboard/_appointments.html.twig',
             'games' => 'patient_dashboard/_games.html.twig',
             'settings' => 'patient_dashboard/_settings.html.twig',
@@ -150,6 +156,9 @@ final class PatientDashboardController extends AbstractController
             'chatbot' => 'patient_dashboard/_chatbot.html.twig',
             'motivation' => 'patient_dashboard/_motivation.html.twig',
             'messages' => 'patient_dashboard/_messages.html.twig',
+            'activity' => 'patient_dashboard/_activity.html.twig',
+            'notification' => 'patient_dashboard/_notification.html.twig',
+            'coursesList' => 'patient_dashboard/_coursesList.html.twig',
             default => throw $this->createNotFoundException('Section not found'),
         };
 
@@ -162,9 +171,50 @@ final class PatientDashboardController extends AbstractController
             'payments' => $payments,
             'chatbot_response' => $chatbotResponse,
             'posts' => $postsWithCoachNames,
+            'tasks' => $tasks,
         ]);
     }
+#[Route('/patient/task/complete/{taskId}', name: 'app_patient_complete_task', methods: ['POST'])]
+public function completeTask(int $taskId, Request $request, SessionInterface $session, EntityManagerInterface $em): Response
+{
+    // Check if patient is logged in
+    $patientData = $session->get('patient', []);
+    if (!$patientData || !isset($patientData['patient_id'])) {
+        $this->logger->warning('No patient data in session, redirecting to login');
+        return $this->redirectToRoute('app_patient_login');
+    }
 
+    // Find the task by ID and ensure it belongs to the patient
+    $task = $em->getRepository(Task::class)->findOneBy([
+        'id' => $taskId,
+        'patient_id' => $patientData['patient_id']
+    ]);
+
+    if (!$task) {
+        $this->logger->error('Task ID ' . $taskId . ' not found or does not belong to patient ID ' . $patientData['patient_id']);
+        $this->addFlash('error', 'Task not found.');
+        return $this->redirectToRoute('app_patient_dashboard_section', ['section' => 'activity']);
+    }
+
+    try {
+        // Get the isCompleted value from the form
+        $isCompleted = $request->request->get('isCompleted') === '1';
+
+        // Update task completion status
+        $task->setIsCompleted($isCompleted);
+        $em->persist($task);
+        $em->flush();
+
+        $this->logger->info('Task ID ' . $taskId . ' marked as ' . ($isCompleted ? 'completed' : 'incomplete') . ' for patient ID ' . $patientData['patient_id']);
+        $this->addFlash('success', 'Task status updated successfully!');
+    } catch (\Exception $e) {
+        $this->logger->error('Failed to update task ID ' . $taskId . ': ' . $e->getMessage());
+        $this->addFlash('error', 'Failed to update task status.');
+    }
+
+    // Redirect back to the activity section
+    return $this->redirectToRoute('app_patient_dashboard_section', ['section' => 'activity']);
+}
  #[Route('/patient/uploadphoto', name: 'app_patient_upload_photo', methods: ['POST'])]
     public function uploadPhoto(Request $request, SessionInterface $session, EntityManagerInterface $em): Response
     {
@@ -253,8 +303,52 @@ final class PatientDashboardController extends AbstractController
 
         return $this->redirectToRoute('app_patient_dashboard_section', ['section' => 'settings']);
     }
+  #[Route('/patient/submit-review', name: 'app_submit_review', methods: ['POST'])]
+    public function submitReview(Request $request, SessionInterface $session, EntityManagerInterface $em): Response
+    {
+        $patientData = $session->get('patient', []);
+        if (!$patientData || !isset($patientData['patient_id'])) {
+            $this->logger->warning('No patient data in session, redirecting to login');
+            return $this->redirectToRoute('app_patient_login');
+        }
 
+        $patient = $em->getRepository(Patient::class)->findOneBy(['patient_id' => $patientData['patient_id']]);
+        if (!$patient) {
+            $this->logger->warning('Patient ID ' . $patientData['patient_id'] . ' not found');
+            return $this->redirectToRoute('app_patient_login');
+        }
 
+        $patientName = $request->request->get('patient_name');
+        $appointmentDate = $request->request->get('appointment_date');
+        $rating = $request->request->get('rating');
+        $reviewText = $request->request->get('review_text');
+
+        // Validate input
+        if (!$patientName || !$appointmentDate || !$rating || !$reviewText) {
+            $this->logger->warning('Missing required review fields for patient ID ' . $patientData['patient_id']);
+            $this->addFlash('error', 'Please fill in all required fields.');
+            return $this->redirectToRoute('app_patient_dashboard_section', ['section' => 'review']);
+        }
+
+        try {
+            $review = new Review();
+            $review->setPatientName($patientName);
+            $review->setAppointmentDate(new \DateTime($appointmentDate));
+            $review->setRating((int) $rating);
+            $review->setReviewText($reviewText);
+
+            $em->persist($review);
+            $em->flush();
+
+            $this->logger->info('Review submitted successfully for patient ID ' . $patientData['patient_id']);
+            $this->addFlash('success', 'Review submitted successfully!');
+        } catch (\Exception $e) {
+            $this->logger->error('Failed to submit review for patient ID ' . $patientData['patient_id'] . ': ' . $e->getMessage());
+            $this->addFlash('error', 'Failed to submit review. Please try again.');
+        }
+
+        return $this->redirectToRoute('app_patient_dashboard_section', ['section' => 'review']);
+    }
     #[Route('/patient/process-payment/{paymentId}', name: 'app_process_payment', methods: ['POST'])]
     public function processPayment(int $paymentId, Request $request, EntityManagerInterface $em, SessionInterface $session): Response
     {
@@ -303,6 +397,7 @@ final class PatientDashboardController extends AbstractController
             return $this->redirectToRoute('app_patient_dashboard_section', ['section' => 'payments']);
         }
     }
+
 
     #[Route('/patient/payment-success', name: 'app_payment_success')]
     public function paymentSuccess(Request $request, EntityManagerInterface $em, SessionInterface $session): Response
@@ -364,7 +459,7 @@ final class PatientDashboardController extends AbstractController
         $this->addFlash('error', 'Payment was cancelled.');
         return $this->redirectToRoute('app_patient_dashboard_section', ['section' => 'payments']);
     }
-    
+
     #[Route('/patient/update-profile', name: 'app_patient_update_profile', methods: ['POST'])]
     public function updateProfile(Request $request, SessionInterface $session, EntityManagerInterface $em): Response
     {
@@ -583,50 +678,5 @@ final class PatientDashboardController extends AbstractController
             return 'Erreur de connexion à l\'API Ollama.';
         }
     }
-    // #[Route('/patient/patientDashboard/send-message', name: 'app_patient_send_message', methods: ['POST'])]
-    // public function sendMessage(Request $request, SessionInterface $session, EntityManagerInterface $em): Response
-    // {
-    //     $patient = $session->get('patient', []);
-    //     if (!$patient) {
-    //         $this->logger->warning('No patient data in session, redirecting to login');
-    //         return $this->redirectToRoute('app_patient_login');
-    //     }
-
-    //     $doctorId = $request->request->get('doctor_id');
-    //     $content = $request->request->get('content');
-
-    //     if (!$doctorId || !$content) {
-    //         $this->logger->warning('Missing doctor ID or message content');
-    //         $this->addFlash('error', 'Please provide a message and select a doctor.');
-    //         return $this->redirectToRoute('app_patient_dashboard_section', ['section' => 'staff']);
-    //     }
-
-    //     $doctor = $em->getRepository(Doctor::class)->find($doctorId);
-    //     if (!$doctor) {
-    //         $this->logger->error('Doctor ID ' . $doctorId . ' not found');
-    //         $this->addFlash('error', 'Doctor not found.');
-    //         return $this->redirectToRoute('app_patient_dashboard_section', ['section' => 'staff']);
-    //     }
-
-    //     try {
-    //         $message = new Message();
-    //         $message->setSenderId($patient['patient_id'])
-    //                 ->setSenderType('patient')
-    //                 ->setRecipientId($doctorId)
-    //                 ->setRecipientType('doctor')
-    //                 ->setContent($content)
-    //                 ->setIsRead(false);
-
-    //         $em->persist($message);
-    //         $em->flush();
-
-    //         $this->logger->info('Message sent from patient ID ' . $patient['patient_id'] . ' to doctor ID ' . $doctorId);
-    //         $this->addFlash('success', 'Message sent successfully!');
-    //     } catch (\Exception $e) {
-    //         $this->logger->error('Failed to send message: ' . $e->getMessage());
-    //         $this->addFlash('error', 'Failed to send message. Please try again.');
-    //     }
-
-    //     return $this->redirectToRoute('app_patient_messages', ['doctorId' => $doctorId]);
-    // }
+  
 }

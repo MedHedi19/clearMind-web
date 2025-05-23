@@ -1,7 +1,10 @@
 <!-- Patients Table Section -->
 <div style="background-color: white; border: 1px solid #ddd; border-radius: 10px; padding: 20px; width: 100%;">
-    <h3 style="margin: 0 0 10px;">Patients</h3>
-    <table style="width: 100%; border-collapse: collapse;">
+ <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <h3 style="margin: 0 0 10px;">Patients</h3>
+        <button onclick="openAddPatientModal()" style="background-color: #1e5f74; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;">+</button>
+    </div>
+        <table style="width: 100%; border-collapse: collapse;">
         <thead>
             <tr style="background-color: #1e5f74; color: white;">
                 <th style="padding: 10px; text-align: left;">Patient ID</th>
@@ -10,7 +13,6 @@
                 <th style="padding: 10px; text-align: left;">Contact Number</th>
                 <th style="padding: 10px; text-align: left;">Date</th>
                 <th style="padding: 10px; text-align: left;">Date Modify</th>
-                <th style="padding: 10px; text-align: left;">Date Delete</th>
                 <th style="padding: 10px; text-align: left;">Status</th>
                 <th style="padding: 10px; text-align: left;">Action</th>
             </tr>
@@ -24,11 +26,14 @@
                     <td style="padding: 10px;">{{ patient.mobile_number }}</td>
                     <td style="padding: 10px;">{{ patient.date|date('Y-m-d') }}</td>
                     <td style="padding: 10px;">{{ patient.date_modify|date('Y-m-d') }}</td>
-                    <td style="padding: 10px;">{{ patient.date_delete ? patient.date_delete|date('Y-m-d') : '' }}</td>
                     <td style="padding: 10px;">{{ patient.status }}</td>
                     <td style="padding: 10px;">
-                        <button style="background-color: #1e5f74; color: white; border: none; padding: 5px 10px; border-radius: 5px; margin-right: 5px; cursor: pointer;">Edit</button>
-                        <button style="background-color: #1e5f74; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer;">Delete</button>
+                        <button onclick="showEditModal('{{ patient.id }}', '{{ patient.patient_id }}', '{{ patient.full_name|replace({'\'': '\\\''}) }}', '{{ patient.gender }}', '{{ patient.mobile_number }}', '{{ patient.address|replace({'\'': '\\\''}) }}', '{{ patient.date|date('Y-m-d') }}', '{{ patient.status }}')"
+                                style="background-color: #1e5f74; color: white; border: none; padding: 5px 10px; border-radius: 5px; margin-right: 5px; cursor: pointer;">Edit</button>
+                        <form method="post" action="{{ path('app_patient_delete', {'id': patient.id}) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this patient?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ patient.id) }}">
+                            <button type="submit" style="background-color: #1e5f74; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer;">Delete</button>
+                        </form>
                     </td>
                 </tr>
             {% else %}
@@ -38,4 +43,73 @@
             {% endfor %}
         </tbody>
     </table>
+</div>
+
+<!-- Add Modal for Patients -->
+<div id="addModal-patient" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); z-index: 999;">
+    <div style="background: white; width: 500px; margin: 5% auto; padding: 20px; border-radius: 10px; position: relative;">
+        <span onclick="document.getElementById('addModal-patient').style.display = 'none';"
+              style="position: absolute; top: 10px; right: 15px; cursor: pointer; font-size: 22px;">×</span>
+        <h3 style="text-align: center; color: #1e5f74;">Add Patient</h3>
+        <form id="addForm-patient" method="post" action="{{ path('app_patient_add') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('add_patient') }}">
+            <label for="addFullName-patient">Full Name</label><br>
+            <input type="text" name="full_name" id="addFullName-patient" placeholder="Full Name" required><br><br>
+            <label for="addGender-patient">Gender</label><br>
+            <select name="gender" id="addGender-patient" required>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+            </select><br><br>
+            <label for="addMobileNumber-patient">Contact Number</label><br>
+            <input type="text" name="mobile_number" id="addMobileNumber-patient" placeholder="Contact Number" required><br><br>
+            <label for="addAddress-patient">Address</label><br>
+            <input type="text" name="address" id="addAddress-patient" placeholder="Address" required><br><br>
+            <label for="addPassword-patient">Password</label><br>
+            <input type="password" name="password" id="addPassword-patient" placeholder="Password" required><br><br>
+            <label for="addDate-patient">Date</label><br>
+            <input type="date" name="date" id="addDate-patient" required><br><br>
+            <label for="addStatus-patient">Status</label><br>
+            <select name="status" id="addStatus-patient" required>
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+            </select><br><br>
+            <button type="submit" style="background-color: #1e5f74; color: white; padding: 8px 16px; border: none; border-radius: 5px;">
+                Save
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Modal for Patients -->
+<div id="editModal-patient" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); z-index: 999;">
+    <div style="background: white; width: 500px; margin: 5% auto; padding: 20px; border-radius: 10px; position: relative;">
+        <span onclick="document.getElementById('editModal-patient').style.display = 'none';"
+              style="position: absolute; top: 10px; right: 15px; cursor: pointer; font-size: 22px;">×</span>
+        <h3 style="text-align: center; color: #1e5f74;">Edit Patient</h3>
+        <form id="editForm-patient" method="post" action="">
+            <input type="hidden" name="id" id="editId-patient">
+            <input type="hidden" name="patient_id" id="editPatientId-patient">
+            <label for="editFullName-patient">Full Name</label><br>
+            <input type="text" name="full_name" id="editFullName-patient" placeholder="Full Name" required><br><br>
+            <label for="editGender-patient">Gender</label><br>
+            <select name="gender" id="editGender-patient" required>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+            </select><br><br>
+            <label for="editMobileNumber-patient">Contact Number</label><br>
+            <input type="text" name="mobile_number" id="editMobileNumber-patient" placeholder="Contact Number" required><br><br>
+            <label for="editAddress-patient">Address</label><br>
+            <input type="text" name="address" id="editAddress-patient" placeholder="Address" required><br><br>
+            <label for="editDate-patient">Date</label><br>
+            <input type="date" name="date" id="editDate-patient" required><br><br>
+            <label for="editStatus-patient">Status</label><br>
+            <select name="status" id="editStatus-patient" required>
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+            </select><br><br>
+            <button type="submit" style="background-color: #1e5f74; color: white; padding: 8px 16px; border: none; border-radius: 5px;">
+                Save
+            </button>
+        </form>
+    </div>
 </div>

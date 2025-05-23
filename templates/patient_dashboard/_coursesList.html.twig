@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Mes Cours</title>
+  <style>
+    .courses-container {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding: 20px;
+      background-color: #f8f9fa; /* Match dashboard main-content background */
+    }
+    .search-sort {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    #searchInput, #sortSelect {
+      padding: 10px;
+      font-size: 14px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      flex: 1;
+      min-width: 200px;
+      background-color: #fff;
+      color: #333;
+    }
+    #sortSelect {
+      flex: 0 0 auto;
+      width: auto;
+    }
+    #loading {
+      display: none;
+      text-align: center;
+      color: #861d2a; /* Match dashboard primary color */
+      font-size: 16px;
+      margin: 20px 0;
+    }
+    .course-list-container {
+      background: #fff;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    .course-list-container h3 {
+      font-size: 18px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 20px;
+    }
+    .course {
+      border-bottom: 1px solid #eee;
+      padding-bottom: 15px;
+      margin-bottom: 15px;
+    }
+    .course p {
+      margin: 0;
+      font-size: 14px;
+      color: #555;
+    }
+    .course p strong {
+      color: #333;
+    }
+    .course p.description {
+      margin: 5px 0;
+      color: #333;
+    }
+    .course iframe {
+      margin-top: 10px;
+      width: 100%;
+      height: 200px;
+      border: none;
+      border-radius: 5px;
+    }
+    .no-courses {
+      font-size: 14px;
+      color: #999;
+      text-align: center;
+    }
+    #pagination {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+    #pagination button {
+      padding: 8px 16px;
+      border: 1px solid #861d2a;
+      border-radius: 5px;
+      background: #fff;
+      color: #861d2a;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    #pagination button:hover:not(:disabled) {
+      background: #861d2a;
+      color: #fff;
+    }
+    #pagination button:disabled {
+      background: #ccc;
+      color: #666;
+      cursor: not-allowed;
+    }
+    #pageInfo {
+      font-size: 14px;
+      color: #333;
+      align-self: center;
+    }
+    @media (max-width: 600px) {
+      #searchInput, #sortSelect {
+        width: 100%;
+      }
+      .course iframe {
+        height: 150px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="courses-container">
+    <!-- Barre de recherche et filtres -->
+    <div class="search-sort">
+      <input type="text" id="searchInput" placeholder="Rechercher un cours...">
+      <select id="sortSelect">
+        <option value="title_asc">Titre (A-Z)</option>
+        <option value="title_desc">Titre (Z-A)</option>
+        <option value="date_asc">Date (Ancien au Récent)</option>
+        <option value="date_desc" selected>Date (Récent au Ancien)</option>
+      </select>
+    </div>
+
+    <!-- Loading state -->
+    <div id="loading">
+      <i class="fas fa-spinner fa-spin"></i> Chargement...
+    </div>
+
+    <!-- Liste des cours -->
+    <div class="course-list-container">
+      <h3>Mes Cours</h3>
+      <div class="course-list" id="courseList"></div>
+    </div>
+
+    <!-- Pagination -->
+    <div id="pagination">
+      <button id="prevPage" disabled>Précédent</button>
+      <span id="pageInfo"></span>
+      <button id="nextPage">Suivant</button>
+    </div>
+  </div>
+
+  <script>
+    // Static course data
+    const coursesData = [
+      {
+        id: 1,
+        title: "Yoga Basics",
+        description: "Introduction to yoga poses for beginners.",
+        video: "https://youtu.be/v7AYKMP6rOE",
+        createdAt: "2025-05-01T10:00:00"
+      },
+      {
+        id: 2,
+        title: "Cardio Workout",
+        description: "High-intensity cardio session to boost endurance.",
+        video: "https://vimeo.com/123456789",
+        createdAt: "2025-05-02T12:00:00"
+      },
+      {
+        id: 3,
+        title: "Strength Training 101",
+        description: "Learn the basics of weightlifting and strength exercises.",
+        video: "https://www.youtube.com/watch?v=4e0n7Ne01CI",
+        createdAt: "2025-04-28T09:00:00"
+      },
+      {
+        id: 4,
+        title: "Meditation for Stress Relief",
+        description: "Guided meditation to reduce stress and improve focus.",
+        video: "https://youtu.be/xyz123",
+        createdAt: "2025-05-10T15:00:00"
+      },
+      {
+        id: 5,
+        title: "Advanced Yoga Flow",
+        description: "Challenging yoga sequences for experienced practitioners.",
+        video: null,
+        createdAt: "2025-05-15T11:00:00"
+      },
+      {
+        id: 6,
+        title: "HIIT Workout",
+        description: "High-Intensity Interval Training for fat burning.",
+        video: "https://youtu.be/MLC1hQ3F6FM",
+        createdAt: "2025-05-20T14:00:00"
+      }
+    ];
+
+    let currentPage = 1;
+    const itemsPerPage = 3; // Show 3 courses per page
+
+    function renderCourses() {
+      const filter = document.getElementById('searchInput').value.toLowerCase();
+      const sort = document.getElementById('sortSelect').value;
+      const courseList = document.getElementById('courseList');
+      courseList.innerHTML = '';
+
+      // Filter courses
+      let filteredCourses = coursesData.filter(course => 
+        course.title.toLowerCase().includes(filter) || 
+        course.description.toLowerCase().includes(filter)
+      );
+
+      // Sort courses
+      filteredCourses.sort((a, b) => {
+        if (sort === 'title_asc') return a.title.localeCompare(b.title);
+        if (sort === 'title_desc') return b.title.localeCompare(a.title);
+        if (sort === 'date_asc') return new Date(a.createdAt) - new Date(b.createdAt);
+        if (sort === 'date_desc') return new Date(b.createdAt) - new Date(a.createdAt);
+      });
+
+      // Pagination
+      const totalPages = Math.ceil(filteredCourses.length / itemsPerPage);
+      const start = (currentPage - 1) * itemsPerPage;
+      const end = start + itemsPerPage;
+      const paginatedCourses = filteredCourses.slice(start, end);
+
+      // Render courses
+      if (paginatedCourses.length === 0) {
+        courseList.innerHTML = '<p class="no-courses">Aucun cours trouvé.</p>';
+      } else {
+        paginatedCourses.forEach(course => {
+          const courseDiv = document.createElement('div');
+          courseDiv.className = 'course';
+          courseDiv.dataset.title = course.title.toLowerCase();
+          courseDiv.dataset.date = course.createdAt;
+
+          courseDiv.innerHTML = `
+            <p><strong>${course.title}</strong> - ${new Date(course.createdAt).toLocaleString('fr-FR', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })}</p>
+            <p class="description">${course.description}</p>
+            ${course.video ? getVideoIframe(course.video) : ''}
+          `;
+          courseList.appendChild(courseDiv);
+        });
+      }
+
+      // Update pagination
+      document.getElementById('pageInfo').textContent = `Page ${currentPage} sur ${totalPages || 1}`;
+      document.getElementById('prevPage').disabled = currentPage === 1;
+      document.getElementById('nextPage').disabled = currentPage === totalPages || totalPages === 0;
+    }
+
+    function getVideoIframe(videoUrl) {
+      if (videoUrl.includes('vimeo.com')) {
+        const videoId = videoUrl.split('/').pop();
+        return `<iframe src="https://player.vimeo.com/video/${videoId}" frameborder="0" allowfullscreen></iframe>`;
+      } else if (videoUrl.includes('youtu.be')) {
+        const videoId = videoUrl.split('/').pop().split('?')[0];
+        return `<iframe src="https://www.youtube.com/embed/${videoId}" frameborder="0" allowfullscreen></iframe>`;
+      } else if (videoUrl.includes('youtube.com/watch')) {
+        const videoId = videoUrl.split('v=')[1].split('&')[0];
+        return `<iframe src="https://www.youtube.com/embed/${videoId}" frameborder="0" allowfullscreen></iframe>`;
+      }
+      return '';
+    }
+
+    // Event listeners
+    document.getElementById('searchInput').addEventListener('input', () => {
+      currentPage = 1;
+      renderCourses();
+    });
+
+    document.getElementById('sortSelect').addEventListener('change', () => {
+      currentPage = 1;
+      renderCourses();
+    });
+
+    document.getElementById "prevPage").addEventListener('click', () => {
+      if (currentPage > 1) {
+        currentPage--;
+        renderCourses();
+      }
+    });
+
+    document.getElementById('nextPage').addEventListener('click', () => {
+      const totalPages = Math.ceil(coursesData.length / itemsPerPage);
+      if (currentPage < totalPages) {
+        currentPage++;
+        renderCourses();
+      }
+    });
+
+    // Initial render
+    renderCourses();
+  </script>
+</body>
+</html>

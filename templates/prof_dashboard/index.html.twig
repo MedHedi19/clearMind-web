@@ -148,7 +148,7 @@
                     <button class="logout-btn">Logout</button>
                 </a>
                 <div class="profile">
-                    <img src="{{ prof.image|default('/uploads/coach_photos/default.jpg') }}" alt="Profile">
+                    <img src="{{ prof.image|default('/uploads/prof_photos/default.jpg') }}" alt="Profile">
                     <span class="active-dot"></span>
                 </div>
             </div>
@@ -214,7 +214,24 @@
                 }, 500);
             }, 300);
         }
+function openAddTaskModal(patientId, patientName) {
+    const modal = document.getElementById('addTaskModal');
+    if (!modal) {
+        console.error('Modal element not found');
+        return;
+    }
+    document.getElementById('modalPatientId').value = patientId;
+    document.getElementById('modalPatientName').textContent = patientName;
+    document.getElementById('taskDescription').value = '';
+    modal.style.display = 'block';
+}
 
+function closeAddTaskModal() {
+    const modal = document.getElementById('addTaskModal');
+    if (modal) {
+        modal.style.display = 'none';
+    }
+}
         // Optional: Set initial active state based on URL or default section
         document.addEventListener('DOMContentLoaded', () => {
             const currentSection = window.location.pathname.split('/').pop() || 'home';

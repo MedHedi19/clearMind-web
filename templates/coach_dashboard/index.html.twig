@@ -3,8 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <title>Coach Dashboard</title>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
-    <style>
+<style>
+        /* Dashboard layout */
         .dashboard {
             display: flex;
             flex-direction: column;
@@ -17,7 +20,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
         }
         .navbar-logo {
             font-size: 1.5rem;
@@ -75,26 +78,51 @@ box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
             flex: 1;
             overflow: hidden;
         }
+        /* Enhanced Sidebar Styles */
         .sidebar {
             width: 250px;
-            background-color: #188ba7;
+            background: linear-gradient(180deg, #188ba7 0%, #0e4a5c 100%);
             color: white;
-            padding: 1rem;
+            padding: 1.5rem;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.2);
+            transition: width 0.3s ease;
         }
         .sidebar h3 {
-            margin-bottom: 1rem;
+            margin-bottom: 1.5rem;
+            font-size: 1.4rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
         }
         .sidebar ul {
             list-style: none;
             padding: 0;
         }
         .sidebar ul li {
-            margin-bottom: 1rem;
+            margin-bottom: 0.8rem;
         }
         .sidebar ul li a {
             color: white;
             text-decoration: none;
-            cursor: pointer;
+            display: flex;
+            align-items: center;
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            font-size: 1.1rem;
+        }
+        .sidebar ul li a i {
+            margin-right: 0.8rem;
+            font-size: 1.2rem;
+        }
+        .sidebar ul li a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+        .sidebar ul li a.active {
+            background-color: #12687f;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+            transform: translateX(5px);
         }
         .main-content {
             flex: 1;
@@ -117,9 +145,10 @@ box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
             <div class="navbar-right">
                 <span class="welcome">Welcome, {{ coach.full_name|default('Guest') }}</span>
                 <a href="{{ path('app_coach_logout') }}">
-                <button class="logout-btn">Logout</button></a>
+                    <button class="logout-btn">Logout</button>
+                </a>
                 <div class="profile">
-                    <img src="{{ coach.image|default('/uploads/coach_photos/default.jpg') }}" alt="Profile">
+                    <img src="{{ coach.image|default('/Uploads/coach_photos/default.jpg') }}" alt="Profile">
                     <span class="active-dot"></span>
                 </div>
             </div>
@@ -130,10 +159,10 @@ box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
             <aside class="sidebar">
                 <h3>Coach Dashboard</h3>
                 <ul>
-                    <li><a onclick="loadContent('home')" data-page="_home.html.twig">Home</a></li>
-                    <li><a onclick="loadContent('patients')" data-page="_patietns.html.twig">Patietns</a></li>
-                    <li><a onclick="loadContent('accueil')" data-page="_accueil.html.twig">Accueil</a></li>
-                    <li><a onclick="loadContent('settings')" data-page="_settings.html.twig">Settings</a></li>
+                    <li><a onclick="loadContent('home')" data-page="_home.html.twig"><i class="fas fa-home"></i> Home</a></li>
+                    <li><a onclick="loadContent('patients')" data-page="_patients.html.twig"><i class="fas fa-user-injured"></i> Patients</a></li>
+                    <li><a onclick="loadContent('accueil')" data-page="_accueil.html.twig"><i class="fas fa-door-open"></i> Accueil</a></li>
+                    <li><a onclick="loadContent('settings')" data-page="_settings.html.twig"><i class="fas fa-cog"></i> Settings</a></li>
                 </ul>
             </aside>
             <!-- Main -->
@@ -144,120 +173,191 @@ box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
         </div>
     </div>
 
-    <script>
-        async function loadContent(section) {
-            const mainContent = document.getElementById('main-content');
-            try {
-                const response = await fetch(`/coach/coachDashboard/${section}`);
-                if (!response.ok) {
-                    throw new Error('Network response was not ok');
-                }
-                const html = await response.text();
-                mainContent.innerHTML = html;
-            } catch (error) {
-                mainContent.innerHTML = `<h2>Error</h2><p>Failed to load ${section} content: ${error.message}</p>`;
-            }
-        }
-    </script>
+   
 </body>
 {% block javascripts %}
 <script>
-    async function loadContent(section) {
-        const mainContent = document.getElementById('main-content');
-        try {
-            const response = await fetch(`/coach/coachDashboard/${section}`);
-            if (!response.ok) {
-                throw new Error('Network response was not ok');
+async function loadContent(section) {
+    // Remove 'active' class from all sidebar links
+    document.querySelectorAll('.sidebar ul li a').forEach(link => {
+        link.classList.remove('active');
+    });
+    // Add 'active' class to the clicked link
+    document.querySelector(`.sidebar ul li a[onclick="loadContent('${section}')"]`).classList.add('active');
+
+    const mainContent = document.getElementById('main-content');
+    try {
+        const response = await fetch(`/coach/coachDashboard/${section}`);
+        if (!response.ok) {
+            throw new Error('Network response was not ok');
+        }
+        const html = await response.text();
+        mainContent.innerHTML = html;
+        attachEventListeners();
+    } catch (error) {
+        mainContent.innerHTML = `<h2>Error</h2><p>Failed to load ${section} content: ${error.message}</p>`;
+    }
+}
+function attachEventListeners() {
+    const addTaskButtons = document.querySelectorAll('button[data-patient-id]');
+    addTaskButtons.forEach(button => {
+        button.removeEventListener('click', handleAddTaskClick);
+        button.addEventListener('click', handleAddTaskClick);
+    });
+
+    const addTaskForm = document.getElementById('addTaskForm');
+    if (addTaskForm) {
+        addTaskForm.removeEventListener('submit', handleFormSubmit);
+        addTaskForm.addEventListener('submit', handleFormSubmit);
+    }
+}
+
+function handleAddTaskClick(event) {
+    console.log('Add Task button clicked for patient ID:', event.currentTarget.getAttribute('data-patient-id'));
+    const button = event.currentTarget;
+    const patientId = button.getAttribute('data-patient-id');
+    const patientName = button.getAttribute('data-patient-name');
+    openAddTaskModal(patientId, patientName);
+}
+
+function handleFormSubmit(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    console.log('Form data being submitted:');
+    for (let [key, value] of formData.entries()) {
+        console.log(`${key}: ${value}`);
+    }
+    fetch(form.action, {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        console.log('Response:', data);
+        if (data.success) {
+            alert('Task added successfully!');
+            closeAddTaskModal();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Failed to add task.');
+    });
+}
+
+function openAddTaskModal(patientId, patientName) {
+    const modal = document.getElementById('addTaskModal');
+    if (!modal) {
+        console.error('Modal element not found');
+        return;
+    }
+    document.getElementById('modalPatientId').value = patientId;
+    document.getElementById('modalPatientName').textContent = patientName;
+    document.getElementById('taskDescription').value = '';
+    modal.style.display = 'block';
+}
+
+function closeAddTaskModal() {
+    const modal = document.getElementById('addTaskModal');
+    if (modal) {
+        modal.style.display = 'none';
+    }
+}
+
+function viewProgress(patientId) {
+    fetch(`/coach/task/progress/${patientId}`, {
+        method: 'GET',
+        headers: {
+            'Accept': 'text/html'
+        }
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Failed to fetch tasks');
+        }
+        return response.text();
+    })
+    .then(html => {
+        // Inject the modal HTML into the document
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, 'text/html');
+        const modalContent = doc.querySelector('#progressModal');
+        if (modalContent) {
+            // Remove existing modal if present
+            const existingModal = document.getElementById('progressModal');
+            if (existingModal) {
+                existingModal.remove();
             }
-            const html = await response.text();
-            mainContent.innerHTML = html;
-            attachEventListeners();
-        } catch (error) {
-            mainContent.innerHTML = `<h2>Error</h2><p>Failed to load ${section} content: ${error.message}</p>`;
+            // Append new modal to body
+            document.body.appendChild(modalContent);
+            modalContent.style.display = 'block';
+        } else {
+            console.error('Progress modal not found in response');
+            alert('Failed to load progress modal.');
         }
-    }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Failed to load tasks: ' + error.message);
+    });
+}
 
-    function attachEventListeners() {
-        const createProgramButtons = document.querySelectorAll('button[data-patient-id]');
-        createProgramButtons.forEach(button => {
-            button.removeEventListener('click', handleCreateProgramClick);
-            button.addEventListener('click', handleCreateProgramClick);
-        });
+function closeProgressModal() {
+    const modal = document.getElementById('progressModal');
+    if (modal) {
+        modal.style.display = 'none';
+        modal.remove();
+    }}
 
-        const createProgramForm = document.getElementById('createProgramForm');
-        if (createProgramForm) {
-            createProgramForm.removeEventListener('submit', handleFormSubmit);
-            createProgramForm.addEventListener('submit', handleFormSubmit);
+        function viewProgress(patientId) {
+    fetch(`/coach/task/progress/${patientId}`, {
+        method: 'GET',
+        headers: {
+            'Accept': 'text/html'
         }
-    }
-
-    function handleCreateProgramClick(event) {
-        const button = event.currentTarget;
-        const patientId = button.getAttribute('data-patient-id');
-        const patientName = button.getAttribute('data-patient-name');
-        openCreateProgramModal(patientId, patientName);
-    }
-
-    function handleFormSubmit(event) {
-        const form = event.currentTarget;
-        const formData = new FormData(form);
-        // Log form data for debugging
-        console.log('Form data being submitted:');
-        for (let [key, value] of formData.entries()) {
-            console.log(`${key}: ${value}`);
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Failed to fetch tasks');
         }
-        form.submit();
-    }
-
-    let taskCount = 0;
-
-    function openCreateProgramModal(patientId, patientName) {
-        const modal = document.getElementById('createProgramModal');
-        if (!modal) {
-            console.error('Modal element not found');
-            return;
+        return response.text();
+    })
+    .then(html => {
+        // Inject the modal HTML into the document
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, 'text/html');
+        const modalContent = doc.querySelector('#progressModal');
+        if (modalContent) {
+            // Remove existing modal if present
+            const existingModal = document.getElementById('progressModal');
+            if (existingModal) {
+                existingModal.remove();
+            }
+            // Append new modal to body
+            document.body.appendChild(modalContent);
+            modalContent.style.display = 'block';
+        } else {
+            console.error('Progress modal not found in response');
+            alert('Failed to load progress modal.');
         }
-        document.getElementById('modalPatientId').value = patientId;
-        document.getElementById('modalPatientName').textContent = patientName;
-        document.getElementById('program_name').value = '';
-        document.getElementById('program_description').value = '';
-        document.getElementById('taskList').innerHTML = '';
-        taskCount = 0;
-        modal.style.display = 'block';
-    }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Failed to load tasks: ' + error.message);
+    });
+}
 
-    function closeCreateProgramModal() {
-        const modal = document.getElementById('createProgramModal');
-        if (modal) {
-            modal.style.display = 'none';
-        }
+function closeProgressModal() {
+    const modal = document.getElementById('progressModal');
+    if (modal) {
+        modal.style.display = 'none';
+        modal.remove();
     }
-
-    function addTask() {
-        const taskInput = document.getElementById('newTaskInput');
-        const taskDescription = taskInput.value.trim();
-        if (taskDescription === '') {
-            alert('Please enter a task description.');
-            return;
-        }
-
-        taskCount++;
-        const taskDiv = document.createElement('div');
-        taskDiv.style.marginBottom = '5px';
-        taskDiv.innerHTML = `
-            <input type="hidden" name="tasks[${taskCount}][description]" value="${taskDescription}">
-            <span>${taskCount}. ${taskDescription}</span>
-            <button type="button" onclick="this.parentElement.remove()" style="margin-left: 10px; background-color: #ff4444; color: white; border: none; padding: 2px 8px; border-radius: 3px; cursor: pointer;">Remove</button>
-        `;
-        document.getElementById('taskList').appendChild(taskDiv);
-        taskInput.value = '';
-        taskInput.focus();
-    }
-
-    function viewProgress(patientId) {
-        alert('View progress for patient ID: ' + patientId);
-    }
-    function addYoutubeLink() {
+}
+function addYoutubeLink() {
             const checkbox = document.getElementById('add-video-checkbox');
         const videoSection = document.getElementById('video-link-section');
 
@@ -269,12 +369,9 @@ box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
             }
         });
     }
-    document.addEventListener('DOMContentLoaded', attachEventListeners);
-
-
-
-
-    
-</script>
+document.addEventListener('DOMContentLoaded', () => {
+        loadContent('home'); // Load home content and set active class
+        attachEventListeners();
+    });    </script>
 {% endblock %}
 </html>

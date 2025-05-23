@@ -9,9 +9,10 @@ use Doctrine\ORM\Mapping as ORM;
 class Admin
 {
 
-    #[ORM\Id]
+        #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: "AUTO")]
     #[ORM\Column(type: "integer")]
-    private int $admin_id;
+    private ?int $admin_id = null;
 
     #[ORM\Column(type: "string", length: 100)]
     private string $email;
@@ -27,7 +28,7 @@ class Admin
     private ?string $full_name = null;
     
 
-    #[ORM\Column(type: "string", length: 500)]
+    #[ORM\Column(type: "string", length: 500,nullable: true)]
     private string $image;
 
     #[ORM\Column(type: "string", length: 50)]

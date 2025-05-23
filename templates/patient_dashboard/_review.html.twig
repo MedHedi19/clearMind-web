@@ -1,0 +1,95 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+
+<div class="review-card">
+    <h2>Patient Review</h2>
+    <form action="{{ path('app_submit_review') }}" method="POST">
+        <div class="form-group">
+            <label for="patient-name">Patient Name</label>
+            <input type="text" id="patient-name" name="patient_name" value="{{ patient.full_name }}" readonly>
+        </div>
+        <div class="form-group">
+            <label for="appointment-date">Date of joining ClearMind</label>
+            <input type="date" id="appointment-date" name="appointment_date" required>
+        </div>
+        <div class="form-group">
+            <label for="rating">Rating</label>
+            <select id="rating" name="rating" required>
+                <option value="">Select a rating</option>
+                <option value="1">★☆☆☆☆ (1/5)</option>
+                <option value="2">★★☆☆☆ (2/5)</option>
+                <option value="3">★★★☆☆ (3/5)</option>
+                <option value="4">★★★★☆ (4/5)</option>
+                <option value="5">★★★★★ (5/5)</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="review">Review</label>
+            <textarea id="review" name="review_text" placeholder="Write your review here..." required></textarea>
+        </div>
+        <button type="submit" class="submit-btn">Submit Review</button>
+    </form>
+</div>
+
+
+<style>
+        .review-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            width: 100%;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        .review-card:hover {
+            transform: scale(1.02);
+        }
+        h2 {
+            margin: 0 0 20px;
+            font-size: 24px;
+            color: #333;
+            font-weight: 600;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            background-color: #f9f9f9;
+            resize: vertical;
+        }
+        textarea {
+            min-height: 100px;
+        }
+        .rating {
+            margin: 10px 0;
+        }
+        .submit-btn {
+            background: linear-gradient(135deg, #1e5f74, #2a829b);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        .submit-btn:hover {
+            background: linear-gradient(135deg, #2a829b, #1e5f74);
+        }
+    </style>
+{% endblock %}

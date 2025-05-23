@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\Appointment;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -9,12 +10,16 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Coach;
+use App\Entity\Doctor;
 use App\Entity\Patient;
+use App\Entity\Payment;
 use App\Entity\Post;
+use App\Entity\Prof;
 use App\Entity\Program;
 use App\Entity\Task;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
+use Symfony\Component\HttpFoundation\JsonResponse;
 
 final class CoachDashboardController extends AbstractController
 {
@@ -28,9 +33,46 @@ final class CoachDashboardController extends AbstractController
 
     }
 
-       #[Route('/coach/coachDashboard', name: 'app_coach_dashboard')]
+    #[Route('/coach/coachDashboard', name: 'app_coach_dashboard')]
     public function dashboard(SessionInterface $session, EntityManagerInterface $em): Response
     {
+        // Compute chartData for the home section
+        $chartData = [];
+        $stats = [];
+
+        // Stats for top section
+        $stats['totalPatients'] = $em->getRepository(Patient::class)->count([]);
+        $stats['activePatients'] = $em->getRepository(Patient::class)->count(['status' => 'Active']);
+
+        // Patient chart data (new patients per month over the last 6 months)
+        $patientData = [];
+        $labels = [];
+        $currentDate = new \DateTime();
+        for ($i = 5; $i >= 0; $i--) {
+            $date = (clone $currentDate)->modify("-$i months");
+            $monthStart = $date->modify('first day of this month')->format('Y-m-d');
+            $monthEnd = $date->modify('last day of this month')->format('Y-m-d');
+            $count = $em->createQueryBuilder()
+                ->select('COUNT(p.id)')
+                ->from(Patient::class, 'p')
+                ->where('p.date >= :start AND p.date <= :end')
+                ->setParameter('start', $monthStart)
+                ->setParameter('end', $monthEnd)
+                ->getQuery()
+                ->getSingleScalarResult();
+            $patientData[] = $count;
+            $labels[] = $date->format('M Y');
+        }
+        $chartData['patient'] = [
+            'labels' => $labels,
+            'data' => $patientData,
+        ];
+
+        // Fetch task progress data
+        $tasks = $em->getRepository(Task::class)->findAll();
+        $totalTasks = count($tasks);
+        $completedTasks = count(array_filter($tasks, fn($task) => $task->isCompleted()));
+
         $coachData = $session->get('coach', []);
         if (!$coachData || !array_key_exists('coach_id', $coachData)) {
             $this->logger->warning('No coach data or coach_id in session, redirecting to login');
@@ -52,8 +94,14 @@ final class CoachDashboardController extends AbstractController
                 'mobile_number' => $coach->getMobile_number(),
                 'image' => $coach->getImage() ?: 'https://via.placeholder.com/40x40.png?text=PDP',
             ],
+            'stats' => $stats,
+            'chartData' => $chartData,
+            'patients' => $em->getRepository(Patient::class)->findAll(),
+            'totalTasks' => $totalTasks,
+            'completedTasks' => $completedTasks,
         ]);
     }
+
 
     #[Route('/coach/coachDashboard/{section}', name: 'app_coach_dashboard_section')]
     public function loadSection(string $section, SessionInterface $session, EntityManagerInterface $em): Response
@@ -62,6 +110,49 @@ final class CoachDashboardController extends AbstractController
         if (!$coach || !array_key_exists('coach_id', $coach)) {
             $this->logger->warning('No coach data or coach_id in session, redirecting to login');
             return $this->redirectToRoute('app_coach_login');
+        }
+        $patients = [];
+                $stats = [];
+        $chartData = [];
+        $totalTasks = 0;
+        $completedTasks = 0;
+
+        if ($section === 'home') {
+            // Stats for top section
+            $stats['totalPatients'] = $em->getRepository(Patient::class)->count([]);
+            $stats['activePatients'] = $em->getRepository(Patient::class)->count(['status' => 'Active']);
+
+            // Patient chart data (new patients per month over the last 6 months)
+            $patientData = [];
+            $labels = [];
+            $currentDate = new \DateTime();
+            for ($i = 5; $i >= 0; $i--) {
+                $date = (clone $currentDate)->modify("-$i months");
+                $monthStart = $date->modify('first day of this month')->format('Y-m-d');
+                $monthEnd = $date->modify('last day of this month')->format('Y-m-d');
+                $count = $em->createQueryBuilder()
+                    ->select('COUNT(p.id)')
+                    ->from(Patient::class, 'p')
+                    ->where('p.date >= :start AND p.date <= :end')
+                    ->setParameter('start', $monthStart)
+                    ->setParameter('end', $monthEnd)
+                    ->getQuery()
+                    ->getSingleScalarResult();
+                $patientData[] = $count;
+                $labels[] = $date->format('M Y');
+            }
+            $chartData['patient'] = [
+                'labels' => $labels,
+                'data' => $patientData,
+            ];
+
+            // Fetch task progress data
+            $tasks = $em->getRepository(Task::class)->findAll();
+            $totalTasks = count($tasks);
+            $completedTasks = count(array_filter($tasks, fn($task) => $task->isCompleted()));
+
+            // Fetch patients (though not needed for task progress now)
+            $patients = $em->getRepository(Patient::class)->findAll();
         }
 
         $fullCoach = null;
@@ -107,6 +198,10 @@ final class CoachDashboardController extends AbstractController
             'coach' => $fullCoach ?: $coach,
             'patients' => $patients,
             'posts' => $postsWithCoachNames,
+            'stats' => $stats,            
+            'totalTasks' => $totalTasks,
+            'completedTasks' => $completedTasks,
+            'chartData' => $chartData,
             'error' => null,
         ]);
     }
@@ -215,67 +310,8 @@ final class CoachDashboardController extends AbstractController
 
         return $this->redirectToRoute('app_coach_dashboard_section', ['section' => 'accueil']);
     }
+         #[Route('/coach/uploadphoto', name: 'app_coach_upload_photo', methods: ['POST'])]
 
-
-
-//     #[Route('/coach/program/create', name: 'app_coach_create_post', methods: ['POST'])]
-//     public function createProgram(Request $request, SessionInterface $session, EntityManagerInterface $em): Response
-//     {
-//         $coachData = $session->get('coach', []);
-//         if (!$coachData || !isset($coachData['coach_id'])) {
-//             $this->logger->warning('No coach data in session, redirecting to login');
-//             return $this->json(['success' => false, 'message' => 'Unauthorized'], 401);
-//         }
-
-//         $coach = $em->getRepository(Coach::class)->findOneBy(['coach_id' => $coachData['coach_id']]);
-//         if (!$coach) {
-//             $this->logger->error('Coach ID ' . $coachData['coach_id'] . ' not found');
-//             return $this->json(['success' => false, 'message' => 'Coach not found'], 404);
-//         }
-
-//         $patientId = $request->request->get('patient_id');
-//         $programName = $request->request->get('program_name');
-//         $programDescription = $request->request->get('program_description');
-// $tasks = $request->request->get('tasks') ?? [];
-
-//         if (!$patientId || !$programName) {
-//             $this->logger->warning('Missing required fields for program creation');
-//             return $this->json(['success' => false, 'message' => 'Missing required fields'], 400);
-//         }
-
-//         $patient = $em->getRepository(Patient::class)->find($patientId);
-//         if (!$patient) {
-//             $this->logger->error('Patient ID ' . $patientId . ' not found');
-//             return $this->json(['success' => false, 'message' => 'Patient not found'], 404);
-//         }
-
-//         $program = new Program();
-//         $program->setPatient($patient);
-//         $program->setCoach($coach);
-//         $program->setName($programName);
-//         $program->setDescription($programDescription ?: null);
-
-//         foreach ($tasks as $index => $taskData) {
-//             if (!isset($taskData['description']) || empty($taskData['description'])) {
-//                 continue;
-//             }
-//             $task = new Task();
-//             $task->setDescription($taskData['description']);
-//             $task->setOrder($index + 1);
-//             $program->addTask($task);
-//         }
-
-//         try {
-//             $em->persist($program);
-//             $em->flush();
-//             $this->logger->info('Program created for patient ID ' . $patientId . ' by coach ID ' . $coachData['coach_id']);
-//             return $this->json(['success' => true, 'message' => 'Program created successfully']);
-//         } catch (\Exception $e) {
-//             $this->logger->error('Failed to create program for patient ID ' . $patientId . ': ' . $e->getMessage());
-//             return $this->json(['success' => false, 'message' => 'Failed to create program'], 500);
-//         }
-//     }
-     #[Route('/coach/uploadphoto', name: 'app_coach_upload_photo', methods: ['POST'])]
     public function uploadPhoto(Request $request, SessionInterface $session, EntityManagerInterface $em): Response
     {
         $coachData = $session->get('coach', []);
@@ -341,4 +377,83 @@ final class CoachDashboardController extends AbstractController
 
         return $this->redirectToRoute('app_coach_dashboard_section', ['section' => 'settings']);
     }
+ #[Route('/coach/task/create', name: 'app_coach_create_task', methods: ['POST'])]
+    public function createTask(Request $request): JsonResponse
+    {
+        // Get form data
+        $patientId = $request->request->get('patient_id');
+        $description = $request->request->get('description');
+
+        // Validate input
+        if (!$patientId || !is_numeric($patientId)) {
+            return new JsonResponse([
+                'success' => false,
+                'message' => 'Invalid patient ID'
+            ], 400);
+        }
+
+        if (!$description || strlen(trim($description)) === 0) {
+            return new JsonResponse([
+                'success' => false,
+                'message' => 'Task description is required'
+            ], 400);
+        }
+
+        try {
+            // Create new task
+            $task = new Task();
+            $task->setPatientId((int)$patientId);
+            $task->setDescription(trim($description));
+            
+            // Set task order (get max task_order for this patient + 1)
+            $maxOrder = $this->entityManager
+                ->getRepository(Task::class)
+                ->createQueryBuilder('t')
+                ->select('COALESCE(MAX(t.task_order), 0)')
+                ->where('t.patient_id = :patientId')
+                ->setParameter('patientId', $patientId)
+                ->getQuery()
+                ->getSingleScalarResult();
+            
+            $task->setTaskOrder($maxOrder + 1);
+            $task->setIsCompleted(false);
+
+            // Persist to database
+            $this->entityManager->persist($task);
+            $this->entityManager->flush();
+
+            return new JsonResponse([
+                'success' => true,
+                'message' => 'Task created successfully',
+                'task' => [
+                    'id' => $task->getId(),
+                    'patient_id' => $task->getPatientId(),
+                    'description' => $task->getDescription(),
+                    'task_order' => $task->getTaskOrder(),
+                    'is_completed' => $task->isCompleted()
+                ]
+            ], 201);
+
+        } catch (\Exception $e) {
+            return new JsonResponse([
+                'success' => false,
+                'message' => 'Failed to create task: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+#[Route('/coach/task/progress/{patientId}', name: 'app_coach_view_progress', methods: ['GET'])]
+    public function viewProgress(int $patientId, EntityManagerInterface $em): Response
+    {
+        $tasks = $em->getRepository(Task::class)->findBy([
+            'patient_id' => $patientId,
+        ], ['task_order' => 'ASC']);
+
+        return $this->render('coach_dashboard/_progress_modal.html.twig', [
+            'tasks' => $tasks,
+            'patientId' => $patientId,
+        ]);
+    }
+
+
 }

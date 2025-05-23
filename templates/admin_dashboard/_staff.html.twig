@@ -1,6 +1,9 @@
 <!-- Admins Table Section -->
 <div style="background-color: white; border: 1px solid #ddd; border-radius: 10px; padding: 20px; width: 100%; margin-bottom: 20px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
     <h3 style="margin: 0 0 10px;">Admins</h3>
+        <button onclick="openAddAdminModal()" style="background-color: #1e5f74; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;">+</button>
+    </div>
     <table style="width: 100%; border-collapse: collapse;">
         <thead>
             <tr style="background-color: #1e5f74; color: white;">
@@ -48,7 +51,10 @@
 
 <!-- Doctors Table Section -->
 <div style="background-color: white; border: 1px solid #ddd; border-radius: 10px; padding: 20px; width: 100%; margin-bottom: 20px;">
-    <h3 style="margin: 0 0 10px;">Doctors</h3>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <h3 style="margin: 0;">Doctors</h3>
+<button onclick="openAddDoctorModal()" style="background-color: #1e5f74; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;">+</button>
+    </div>
     <table style="width: 100%; border-collapse: collapse;">
         <thead>
             <tr style="background-color: #1e5f74; color: white;">
@@ -57,7 +63,6 @@
                 <th style="padding: 10px; text-align: left;">Gender</th>
                 <th style="padding: 10px; text-align: left;">Contact Number</th>
                 <th style="padding: 10px; text-align: left;">Email Address</th>
-                <th style="padding: 10px; text-align: left;">Specialization</th>
                 <th style="padding: 10px; text-align: left;">Username</th>
                 <th style="padding: 10px; text-align: left;">Status</th>
                 <th style="padding: 10px; text-align: left;">Action</th>
@@ -71,7 +76,6 @@
                     <td style="padding: 10px;">{{ doctor.gender }}</td>
                     <td style="padding: 10px;">{{ doctor.mobile_number }}</td>
                     <td style="padding: 10px;">{{ doctor.email }}</td>
-                    <td style="padding: 10px;">{{ doctor.specialized }}</td>
                     <td style="padding: 10px;">{{ doctor.doctor_id }}</td>
                     <td style="padding: 10px;">{{ doctor.status }}</td>
                     <td>
@@ -100,7 +104,10 @@
 
 <!-- Professors Table Section -->
 <div style="background-color: white; border: 1px solid #ddd; border-radius: 10px; padding: 20px; width: 100%; margin-bottom: 20px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
     <h3 style="margin: 0 0 10px;">Professors</h3>
+<button onclick="openAddProfModal()" style="background-color: #1e5f74; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;">+</button>
+    </div>
     <table style="width: 100%; border-collapse: collapse;">
         <thead>
             <tr style="background-color: #1e5f74; color: white;">
@@ -150,7 +157,10 @@
 
 <!-- Coaches Table Section -->
 <div style="background-color: white; border: 1px solid #ddd; border-radius: 10px; padding: 20px; width: 100%; margin-bottom: 20px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
     <h3 style="margin: 0 0 10px;">Coaches</h3>
+<button onclick="openAddCoachModal()" style="background-color: #1e5f74; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;">+</button>
+    </div>
     <table style="width: 100%; border-collapse: collapse;">
         <thead>
             <tr style="background-color: #1e5f74; color: white;">
@@ -292,4 +302,143 @@
             </button>
         </form>
     </div>
+</div>
+
+
+
+<!-- Add Modal for Admins -->
+<div id="addModal-admin" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); z-index: 999;">
+    <div style="background: white; width: 400px; margin: 10% auto; padding: 20px; border-radius: 10px; position: relative;">
+        <span onclick="document.getElementById('addModal-admin').style.display = 'none';"
+              style="position: absolute; top: 10px; right: 15px; cursor: pointer; font-size: 22px;">×</span>
+        <h3 style="text-align: center; color: #1e5f74;">Add Admin</h3>
+        <form id="addForm-admin" method="post" action="{{ path('app_admin_add') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('add_admin') }}">
+            <label for="addEmail-admin">Email Address</label><br>
+            <input type="email" name="email" id="addEmail-admin" placeholder="Email Address" required><br><br>
+            <label for="addUsername-admin">Username</label><br>
+            <input type="text" name="username" id="addUsername-admin" placeholder="Username" required><br><br>
+            <label for="addPassword-admin">Password</label><br>
+            <input type="password" name="password" id="addPassword-admin" placeholder="Password" required><br><br>
+            <label for="addFullName-admin">Full Name</label><br>
+            <input type="text" name="full_name" id="addFullName-admin" placeholder="Full Name"><br><br>
+            <label for="addGender-admin">Gender</label><br>
+            <select name="gender" id="addGender-admin" required>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+            </select><br><br>
+            <button type="submit" style="background-color: #1e5f74; color: white; padding: 8px 16px; border: none; border-radius: 5px;">
+                Save
+            </button>
+        </form>
+    </div>
+</div>
+
+
+<!-- Add Modal for Doctors -->
+<div id="addModal-doctor" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); z-index: 999;">
+    <div style="background: white; width: 400px; margin: 10% auto; padding: 20px; border-radius: 10px; position: relative;">
+        <span onclick="document.getElementById('addModal-doctor').style.display = 'none';"
+              style="position: absolute; top: 10px; right: 15px; cursor: pointer; font-size: 22px;">×</span>
+        <h3 style="text-align: center; color: #1e5f74;">Add Doctor</h3>
+        <form id="addForm-doctor" method="post" action="{{ path('app_doctor_add') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('add_doctor') }}">
+            <label for="addFullName-doctor">Full Name</label><br>
+            <input type="text" name="full_name" id="addFullName-doctor" placeholder="Full Name" required><br><br>
+            <label for="addGender-doctor">Gender</label><br>
+            <select name="gender" id="addGender-doctor" required>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+            </select><br><br>
+            <label for="addMobileNumber-doctor">Contact Number</label><br>
+            <input type="text" name="mobile_number" id="addMobileNumber-doctor" placeholder="Contact Number" required><br><br>
+            <label for="addEmail-doctor">Email Address</label><br>
+            <input type="email" name="email" id="addEmail-doctor" placeholder="Email Address" required><br><br>
+            <label for="addEmail-doctor">Address</label><br>
+            <input type="address" name="address" id="addAddress-doctor" placeholder="Address" required><br><br>
+            <label for="addSpecialized-doctor">Specialization</label><br>
+            <input type="text" name="specialized" id="addSpecialized-doctor" placeholder="Specialization" required><br><br>
+            <label for="addPassword-doctor">Password</label><br>
+            <input type="password" name="password" id="addPassword-doctor" placeholder="Password" required><br><br>
+            <label for="addStatus-doctor">Status</label><br>
+            <select name="status" id="addStatus-doctor" required>
+                <option value="Active">Active</option>
+                <option value="Confirm">Confirm</option>
+            </select><br><br>
+            <button type="submit" style="background-color: #1e5f74; color: white; padding: 8px 16px; border: none; border-radius: 5px;">
+                Save
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Add Modal for Professors -->
+<div id="addModal-prof" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); z-index: 999;">
+    <div style="background: white; width: 400px; margin: 10% auto; padding: 20px; border-radius: 10px; position: relative;">
+        <span onclick="document.getElementById('addModal-prof').style.display = 'none';"
+              style="position: absolute; top: 10px; right: 15px; cursor: pointer; font-size: 22px;">×</span>
+        <h3 style="text-align: center; color: #1e5f74;">Add Professor</h3>
+        <form id="addForm-prof" method="post" action="{{ path('app_prof_add') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('add_prof') }}">
+            <label for="addFullName-prof">Full Name</label><br>
+            <input type="text" name="full_name" id="addFullName-prof" placeholder="Full Name" required><br><br>
+            <label for="addGender-prof">Gender</label><br>
+            <select name="gender" id="addGender-prof" required>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+            </select><br><br>
+            <label for="addMobileNumber-prof">Contact Number</label><br>
+            <input type="text" name="mobile_number" id="addMobileNumber-prof" placeholder="Contact Number" required><br><br>
+            <label for="addEmail-prof">Email Address</label><br>
+            <input type="email" name="email" id="addEmail-prof" placeholder="Email Address" required><br><br>
+            <label for="addUsername-prof">Username</label><br>
+            <input type="text" name="username" id="addUsername-prof" placeholder="Username" required><br><br>
+            <label for="addPassword-prof">Password</label><br>
+            <input type="password" name="password" id="addPassword-prof" placeholder="Password" required><br><br>
+            <label for="addStatus-prof">Status</label><br>
+            <select name="status" id="addStatus-prof" required>
+                <option value="Active">Active</option>
+                <option value="Confirm">Confirm</option>
+            </select><br><br>
+            <button type="submit" style="background-color: #1e5f74; color: white; padding: 8px 16px; border: none; border-radius: 5px;">
+                Save
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Add Modal for Coaches -->
+<div id="addModal-coach" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); z-index: 999;">
+    <div style="background: white; width: 400px; margin: 10% auto; padding: 20px; border-radius: 10px; position: relative;">
+        <span onclick="document.getElementById('addModal-coach').style.display = 'none';"
+              style="position: absolute; top: 10px; right: 15px; cursor: pointer; font-size: 22px;">×</span>
+        <h3 style="text-align: center; color: #1e5f74;">Add Coach</h3>
+        <form id="addForm-coach" method="post" action="{{ path('app_coach_add') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('add_coach') }}">
+            <label for="addFullName-coach">Full Name</label><br>
+            <input type="text" name="full_name" id="addFullName-coach" placeholder="Full Name" required><br><br>
+            <label for="addGender-coach">Gender</label><br>
+            <select name="gender" id="addGender-coach" required>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+            </select><br><br>
+            <label for="addMobileNumber-coach">Contact Number</label><br>
+            <input type="text" name="mobile_number" id="addMobileNumber-coach" placeholder="Contact Number" required><br><br>
+            <label for="addEmail-coach">Email Address</label><br>
+            <input type="email" name="email" id="addEmail-coach" placeholder="Email Address" required><br><br>
+            <label for="addPassword-coach">Password</label><br>
+            <input type="password" name="password" id="addPassword-coach" placeholder="Password" required><br><br>
+            <label for="addAddress-coach">Address</label><br>
+            <input type="text" name="address" id="addAddress-coach" placeholder="Address" required><br><br>
+            <label for="addStatus-coach">Status</label><br>
+            <select name="status" id="addStatus-coach" required>
+                <option value="Active">Active</option>
+                <option value="Confirm">Confirm</option>
+            </select><br><br>
+            <button type="submit" style="background-color: #1e5f74; color: white; padding: 8px 16px; border: none; border-radius: 5px;">
+                Save
+            </button>
+        </form>
+    </div>
+</div>
 </div>

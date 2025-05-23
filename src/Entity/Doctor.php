@@ -9,9 +9,10 @@ use Doctrine\ORM\Mapping as ORM;
 class Doctor
 {
 
-    #[ORM\Id]
+ #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: "AUTO")]
     #[ORM\Column(type: "integer")]
-    private int $id;
+        private int $id;
 
     #[ORM\Column(type: "string", length: 50)]
     private string $doctor_id;
@@ -34,19 +35,19 @@ class Doctor
     #[ORM\Column(type: "string", length: 100)]
     private string $specialized;
 
-    #[ORM\Column(type: "string", length: 200)]
+    #[ORM\Column(type: "string", length: 200,nullable: true)]
     private string $address;
 
-    #[ORM\Column(type: "string", length: 500)]
-    private string $image;
+    #[ORM\Column(type: "string", length: 500,nullable: true)]
+    private ?string $image = null;
 
-    #[ORM\Column(type: "date")]
+    #[ORM\Column(type: "date",nullable: true)]
     private \DateTimeInterface $date;
 
-    #[ORM\Column(type: "date")]
+    #[ORM\Column(type: "date",nullable: true)]
     private \DateTimeInterface $modify_date;
 
-    #[ORM\Column(type: "date")]
+    #[ORM\Column(type: "date",nullable: true)]
     private \DateTimeInterface $delete_date;
 
     #[ORM\Column(type: "string", length: 50)]
@@ -142,16 +143,16 @@ class Doctor
         $this->address = $value;
     }
 
-    public function getImage()
+        public function getImage(): ?string
     {
         return $this->image;
     }
 
-    public function setImage($value)
+    public function setImage(?string $value): void
     {
         $this->image = $value;
     }
-
+    
     public function getDate()
     {
         return $this->date;
