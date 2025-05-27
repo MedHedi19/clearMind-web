@@ -6,9 +6,12 @@ use App\Entity\Doctor;
 use App\Entity\Patient;
 use App\Entity\Appointment;
 use App\Entity\Coach;
+use App\Entity\Cours;
+use App\Entity\Homework;
 use App\Entity\Message;
 use App\Entity\Payment;
 use App\Entity\Post;
+use App\Entity\Prof;
 use App\Entity\Review;
 use App\Entity\Task;
 use Doctrine\ORM\EntityManagerInterface;
@@ -74,8 +77,9 @@ final class PatientDashboardController extends AbstractController
             $this->logger->warning('No patient data in session, redirecting to login');
             return $this->redirectToRoute('app_patient_login');
         }
-
+$coursesWithProfNames = [];
         $doctors = [];
+        $homeworks = []; // Add variable for homeworks
         $postsWithCoachNames = [];
         if ( $section === 'appointments') {
             $doctors = $em->getRepository(Doctor::class)->findBy(['delete_date' => null]);
@@ -91,6 +95,25 @@ final class PatientDashboardController extends AbstractController
                 ];
             }
         }
+        elseif ($section === 'coursesList') {
+        $courses = $em->getRepository(Cours::class)->findBy([], ['createdAt' => 'DESC']);
+        $this->logger->info('Fetched ' . count($courses) . ' courses for coursesList section');
+        foreach ($courses as $course) {
+            $prof = $em->getRepository(Prof::class)->find($course->getId());
+            $coursesWithProfNames[] = [
+                'course' => $course,
+                'prof_name' => $prof ? $prof->getFull_name() : 'Unknown Professor',
+            ];
+        }
+    }
+elseif ($section === 'homework') {
+            $homeworks = $em->getRepository(Homework::class)->findBy(
+                ['patient_id' => $patient['patient_id']],
+                ['homework_order' => 'ASC']
+            );
+            $this->logger->info('Fetched ' . count($homeworks) . ' homeworks for patient ID ' . $patient['patient_id'] . ' in homework section');
+        }
+
  $tasks = [];
         $patientRecords = [];
         $appointments = [];
@@ -157,7 +180,7 @@ elseif ($section === 'activity') {
             'motivation' => 'patient_dashboard/_motivation.html.twig',
             'messages' => 'patient_dashboard/_messages.html.twig',
             'activity' => 'patient_dashboard/_activity.html.twig',
-            'notification' => 'patient_dashboard/_notification.html.twig',
+            'homework' => 'patient_dashboard/_homework.html.twig',
             'coursesList' => 'patient_dashboard/_coursesList.html.twig',
             default => throw $this->createNotFoundException('Section not found'),
         };
@@ -172,8 +195,47 @@ elseif ($section === 'activity') {
             'chatbot_response' => $chatbotResponse,
             'posts' => $postsWithCoachNames,
             'tasks' => $tasks,
+            'homeworks' => $homeworks,
+            'courses' => $coursesWithProfNames, // Added for coursesList
         ]);
     }
+#[Route('/patient/homework/complete/{homeworkId}', name: 'app_patient_complete_homework', methods: ['POST'])]
+    public function completeHomework(int $homeworkId, Request $request, SessionInterface $session, EntityManagerInterface $em): Response
+    {
+        $patientData = $session->get('patient', []);
+        if (!$patientData || !isset($patientData['patient_id'])) {
+            $this->logger->warning('No patient data in session, redirecting to login');
+            return $this->redirectToRoute('app_patient_login');
+        }
+
+        $homework = $em->getRepository(Homework::class)->findOneBy([
+            'id' => $homeworkId,
+            'patient_id' => $patientData['patient_id']
+        ]);
+
+        if (!$homework) {
+            $this->logger->error('Homework ID ' . $homeworkId . ' not found or does not belong to patient ID ' . $patientData['patient_id']);
+            $this->addFlash('error', 'Homework not found.');
+            return $this->redirectToRoute('app_patient_dashboard_section', ['section' => 'homework']);
+        }
+
+        try {
+            $isCompleted = $request->request->get('isCompleted') === '1';
+            $homework->setIsCompleted($isCompleted);
+            $em->persist($homework);
+            $em->flush();
+
+            $this->logger->info('Homework ID ' . $homeworkId . ' marked as ' . ($isCompleted ? 'completed' : 'incomplete') . ' for patient ID ' . $patientData['patient_id']);
+            $this->addFlash('success', 'Homework status updated successfully!');
+        } catch (\Exception $e) {
+            $this->logger->error('Failed to update homework ID ' . $homeworkId . ': ' . $e->getMessage());
+            $this->addFlash('error', 'Failed to update homework status.');
+        }
+
+        return $this->redirectToRoute('app_patient_dashboard_section', ['section' => 'homework']);
+    }
+
+
 #[Route('/patient/task/complete/{taskId}', name: 'app_patient_complete_task', methods: ['POST'])]
 public function completeTask(int $taskId, Request $request, SessionInterface $session, EntityManagerInterface $em): Response
 {
@@ -478,6 +540,7 @@ public function completeTask(int $taskId, Request $request, SessionInterface $se
 
         $fullName = $request->request->get('full_name');
         $mobileNumber = $request->request->get('mobile_number');
+        $email = $request->request->get('email');
         $gender = $request->request->get('gender');
         $password = $request->request->get('password');
         $address = $request->request->get('address');
@@ -487,6 +550,9 @@ public function completeTask(int $taskId, Request $request, SessionInterface $se
         }
         if ($mobileNumber !== null) {
             $patient->setMobile_number($mobileNumber);
+        }
+        if ($email !== null) {
+            $patient->setEmail($email);
         }
         if ($gender !== null) {
             $patient->setGender($gender);

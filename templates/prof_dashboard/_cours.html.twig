@@ -1,48 +1,37 @@
 <div style="display: flex; flex: 1; padding: 20px; gap: 20px; flex-direction: column;">
-    <!-- Course Input Box -->
+    <!-- Post Input Box -->
     <div style="background: white; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); border-left: 4px solid #1e5f74; padding: 20px;">
-        <h3 style="margin-bottom: 20px; font-size: 18px; font-weight: bold; color: #333;">Add a new course, {{ prof.full_name }}</h3>
-        <form method="post" action="{{ path('app_prof_create_course') }}">
+        <h3 style="margin-bottom: 20px; font-size: 18px; font-weight: bold; color: #333;">What's on your mind, {{ prof.full_name ?? 'Professor' }}?</h3>
+        <form method="post" action="{{ path('app_prof_create_cours') }}">
             <div style="margin-bottom: 15px;">
-                <input type="text" name="title" placeholder="Course Title" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px;" required>
+                <textarea name="content" placeholder="Share a post..." style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; min-height: 80px;" required></textarea>
             </div>
             <div style="margin-bottom: 15px;">
-                <textarea name="description" placeholder="Course Description..." style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; min-height: 80px;"></textarea>
+                <label style="font-size: 14px; color: #333;">
+                    <input onclick="addYoutubeLink()" type="checkbox" id="add-video-checkbox"> Add Video Link
+                </label>
             </div>
-
-            <!-- Patient Selection -->
-            <div style="margin-bottom: 15px;">
-                <label for="patient" style="font-size: 14px; color: #333; font-weight: bold;">Assign to:</label>
-                <select name="patient_id" id="patient" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px;">
-                    <option value="all">All Patients</option>
-                   {% for patient in patients %}
-<option value="{{ patient.patient_id }}">{{ patient. }}</option>{% endfor %}
-
-                </select>
+            <div id="video-link-section" style="display: none; margin-bottom: 15px;">
+                <input type="text" name="video_link" placeholder="Paste YouTube or Vimeo link (e.g., https://www.youtube.com/watch?v=...)" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px;">
             </div>
-
-            <button type="submit" style="padding: 10px 20px; background: #1e5f74; color: white; border: none; border-radius: 5px; font-size: 14px; cursor: pointer;">Add Course</button>
+            <button type="submit" style="padding: 10px 20px; background: #1e5f74; color: white; border: none; border-radius: 5px; font-size: 14px; cursor: pointer;">Post</button>
         </form>
     </div>
-
-    <!-- Course Feed -->
-    <div style="background: white; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); border-left: 4px solid #1e5f74; padding: 20px; overflow-y: auto;">
-        <h3 style="margin-bottom: 20px; font-size: 18px; font-weight: bold; color: #333;">All Courses</h3>
-        {% for course in cours %}
-            <div style="border-bottom: 1px solid #eee; padding: 10px 0; margin-bottom: 10px;">
-                <p style="font-size: 14px; color: #333; margin: 0;"><strong>{{ course.prof.fullName }}</strong> - {{ course.createdAt|date('Y-m-d H:i') }}</p>
-                <p style="font-size: 16px; color: #1e5f74; font-weight: bold; margin: 5px 0;">{{ course.title }}</p>
-                {% if course.description %}
-                    <p style="font-size: 14px; color: #333;">{{ course.description }}</p>
+    <!-- Posts Feed -->
+    {% for data in coursData %}
+        <div style="background: white; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); border-left: 4px solid #1e5f74; padding: 20px; overflow-y: auto;">
+            <div>
+                <p style="font-size: 14px; color: #333; margin: 0;"><strong>{{ data.prof_name }}</strong> - {{ data.cours.createdAt|date('Y-m-d H:i') }}</p>
+                {% if data.cours.content %}
+                    <p style="font-size: 14px; color: #333; margin: 5px 0;">{{ data.cours.content }}</p>
                 {% endif %}
-                {% if course.patient %}
-                    <p style="font-size: 13px; color: #777;">Assigned to: {{ course.patient.fullName }}</p>
-                {% else %}
-                    <p style="font-size: 13px; color: #777;">Assigned to: All Patients</p>
+                {% if data.cours.videoLink %}
+                    {% set videoId = data.cours.videoLink|split('v=')[1]|split('&')[0] %}
+                    <iframe width="100%" height="200" src="https://www.youtube.com/embed/{{ videoId }}" frameborder="0" allowfullscreen style="margin-top: 10px;"></iframe>
                 {% endif %}
             </div>
-        {% else %}
-            <p style="font-size: 14px; color: #333;">No courses yet.</p>
-        {% endfor %}
-    </div>
+        </div>
+    {% else %}
+        <p style="font-size: 14px; color: #333;">No posts yet.</p>
+    {% endfor %}
 </div>

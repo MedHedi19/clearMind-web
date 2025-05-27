@@ -53,9 +53,17 @@ final class AdminDashboardController extends AbstractController
         $stats = [];
 
         // Stats for top section
-        $stats['activeStaff'] = $em->getRepository(Doctor::class)->count(['status' => 'Active']) +
-                                $em->getRepository(Prof::class)->count(['status' => 'Active']) +
-                                $em->getRepository(Coach::class)->count(['status' => 'Active']);
+        // In both dashboard() and loadSection('home') methods
+$stats['activeStaff'] = [
+    'total' => $em->getRepository(Doctor::class)->count(['status' => 'Active']) +
+               $em->getRepository(Prof::class)->count(['status' => 'Active']) +
+               $em->getRepository(Admin::class)->count() +
+               $em->getRepository(Coach::class)->count(['status' => 'Active']),
+    'doctors' => $em->getRepository(Doctor::class)->count(['status' => 'Active']),
+    'profs' => $em->getRepository(Prof::class)->count(['status' => 'Active']),
+    'admins' => $em->getRepository(Admin::class)->count(),
+    'coaches' => $em->getRepository(Coach::class)->count(['status' => 'Active']),
+];
         $stats['totalPatients'] = $em->getRepository(Patient::class)->count([]);
         $stats['activePatients'] = $em->getRepository(Patient::class)->count(['status' => 'Active']);
         $stats['totalAppointments'] = $em->getRepository(Appointment::class)->count(['date_delete' => null]);
@@ -144,6 +152,7 @@ final class AdminDashboardController extends AbstractController
             // Stats for top section
             $stats['activeStaff'] = $em->getRepository(Doctor::class)->count(['status' => 'Active']) +
                                     $em->getRepository(Prof::class)->count(['status' => 'Active']) +
+                                $em->getRepository(Admin::class)->count() +
                                     $em->getRepository(Coach::class)->count(['status' => 'Active']);
             $stats['totalPatients'] = $em->getRepository(Patient::class)->count([]);
             $stats['activePatients'] = $em->getRepository(Patient::class)->count(['status' => 'Active']);
@@ -596,6 +605,7 @@ public function editProf(Request $request, Prof $prof, EntityManagerInterface $e
         if ($request->isMethod('POST')) {
             $patient->setPatient_id($request->request->get('patient_id'));
             $patient->setFull_name($request->request->get('full_name'));
+            $patient->setEmail($request->request->get('email'));
             $patient->setGender($request->request->get('gender'));
             $patient->setMobile_number($request->request->get('mobile_number'));
             $patient->setAddress($request->request->get('address'));
@@ -738,13 +748,14 @@ public function editProf(Request $request, Prof $prof, EntityManagerInterface $e
             $patient = new Patient();
             $patient->setFull_name($request->request->get('full_name'));
             $patient->setGender($request->request->get('gender'));
+            $patient->setEmail($request->request->get('email'));
             $patient->setMobile_number($request->request->get('mobile_number'));
             $patient->setAddress($request->request->get('address'));
             $patient->setPassword($request->request->get('password')); // Password added
-            $patient->setDate(new \DateTime($request->request->get('date')));
+            $patient->setDate(new \DateTime());
             $patient->setDate_modify(new \DateTime());
             $patient->setStatus($request->request->get('status'));
-            $patient->setPatient_id('PAT' . str_pad(mt_rand(1, 99999), 5, '0', STR_PAD_LEFT)); // Generate unique patient_id
+            $patient->setPatient_id( str_pad(mt_rand(1, 99), 5, '0', STR_PAD_LEFT)); // Generate unique patient_id
             $patient->setImage(null);
             $patient->setDescription(null);
             $patient->setDiagnosis(null);

@@ -1,0 +1,70 @@
+{% block body %}
+<div style="background: linear-gradient(135deg, #f0f7ff 0%, #ffffff 100%); border-radius: 15px; padding: 40px; width: 100%; max-width: 1200px; margin: 20px auto; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+    <h3 style="margin: 0 0 25px; font-size: 28px; font-weight: 600; color: #2c3e50; text-align: center; font-family: 'Open Sans', sans-serif; letter-spacing: 0.5px;">
+        <i class="fas fa-book-open" style="margin-right: 10px; color: #3498db;"></i>Your Homework
+    </h3>
+    
+    {% if homeworks|length > 0 %}
+        {# Calculate progress #}
+        {% set completedHomeworks = homeworks|filter(homework => homework.isCompleted)|length %}
+        {% set totalHomeworks = homeworks|length %}
+        {% set progress = totalHomeworks > 0 ? (completedHomeworks / totalHomeworks * 100)|round : 0 %}
+        
+        {# Progress bar #}
+        <div style="margin-bottom: 30px; text-align: center;">
+            <div style="font-size: 16px; color: #2c3e50; font-family: 'Open Sans', sans-serif; margin-bottom: 10px;">
+                Progress: {{ progress }}% ({{ completedHomeworks }} of {{ totalHomeworks }} homeworks completed)
+            </div>
+            <div style="background: #ecf0f1; border-radius: 5px; height: 20px; overflow: hidden; width: 100%; max-width: 400px; margin: 0 auto;">
+                <div style="width: {{ progress }}%; background: #3498db; height: 100%; transition: width 0.5s ease; border-radius: 5px;"></div>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 25px;">
+            {% for homework in homeworks %}
+                <div style="background: white; border-radius: 10px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border: 1px solid #ecf0f1; transition: transform 0.3s ease, box-shadow 0.3s ease; position: relative;">
+                    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: #3498db;"></div>
+                    <p style="margin: 15px 0; font-size: 16px; color: #34495e; font-family: 'Open Sans', sans-serif; line-height: 1.6; {% if homework.isCompleted %}text-decoration: line-through; color: #7f8c8d;{% endif %} transition: all 0.3s ease;" class="homework-description">{{ homework.description }}</p>
+                    <div style="display: flex; align-items: center; gap: 15px; margin-top: 15px;">
+                        <form action="{{ path('app_patient_complete_homework', {'homeworkId': homework.id}) }}" method="POST">
+                            <input type="hidden" name="isCompleted" value="{{ homework.isCompleted ? '0' : '1' }}">
+                            <button type="submit" class="homework-button" 
+                                    style="background: {% if homework.isCompleted %}#e74c3c{% else %}#3498db{% endif %}; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 14px; font-family: 'Open Sans', sans-serif; transition: background 0.3s ease, transform 0.2s ease; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                                {{ homework.isCompleted ? 'Undo Complete' : 'Mark as Complete' }}
+                            </button>
+                        </form>
+                        <span class="homework-status" style="font-size: 14px; color: #2c3e50; font-weight: 500; display: {% if homework.isCompleted %}inline{% else %}none{% endif %}; transition: opacity 0.3s ease;">
+                            Completed
+                        </span>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p style="text-align: center; color: #7f8c8d; font-size: 18px; font-family: 'Open Sans', sans-serif; padding: 20px;">No homework assigned yet.</p>
+    {% endif %}
+</div>
+
+<style>
+.homework-button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 8px rgba(52, 152, 219, 0.3);
+}
+.homework-button:active {
+    transform: scale(0.98);
+}
+div[style*="box-shadow: 0 4px 12px"] {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+div[style*="box-shadow: 0 4px 12px"]:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+}
+.homework-status {
+    opacity: 1;
+}
+.homework-status[style*="display: none"] {
+    opacity: 0;
+}
+</style>
+{% endblock %}

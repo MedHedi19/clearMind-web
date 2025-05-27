@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Patient;
+use App\Service\PasswordResetService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -46,5 +47,13 @@ class PatientLoginController extends AbstractController
     {
         $session->remove('patient');
         return $this->redirectToRoute('app_patient_login');
+    }
+    #[Route('/patient/forgot-password', name: 'app_patient_forgot_password', methods: ['POST'])]
+    public function forgotPassword(Request $request, PasswordResetService $passwordResetService): Response
+    {
+        $email = $request->request->get('email');
+        $result = $passwordResetService->resetPassword($email, Patient::class);
+
+        return $this->json($result);
     }
 }

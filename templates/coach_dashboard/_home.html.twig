@@ -2,6 +2,10 @@
     <!-- Top Stats Section -->
     <div style="display: flex; justify-content: space-between; gap: 20px; margin-bottom: 30px; flex-wrap: wrap;">
         <div style="background: linear-gradient(135deg, #1e5f74, #2a829b); color: white; padding: 25px; border-radius: 15px; width: 30%; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.2); transition: transform 0.3s ease; min-width: 200px;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+        <h2 style="font-size: 48px; margin: 0; font-weight: bold;">{{ stats.totalCoaches|default(0) }}</h2>
+        <p style="margin: 10px 0 0; font-size: 16px; opacity: 0.9;">Total Coaches</p>
+        </div>
+        <div style="background: linear-gradient(135deg, #1e5f74, #2a829b); color: white; padding: 25px; border-radius: 15px; width: 30%; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.2); transition: transform 0.3s ease; min-width: 200px;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
             <h2 style="font-size: 48px; margin: 0; font-weight: bold;">{{ stats.totalPatients|default(0) }}</h2>
             <p style="margin: 10px 0 0; font-size: 16px; opacity: 0.9;">Total Patients</p>
         </div>

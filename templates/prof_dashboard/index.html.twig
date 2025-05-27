@@ -214,20 +214,79 @@
                 }, 500);
             }, 300);
         }
-function openAddTaskModal(patientId, patientName) {
-    const modal = document.getElementById('addTaskModal');
+        
+        
+        function attachEventListeners() {
+    const addHomeworkButtons = document.querySelectorAll('button[data-patient-id]');
+    addHomeworkButtons.forEach(button => {
+        button.removeEventListener('click', handleAddHomeworkClick); // Prevent duplicate listeners
+        button.addEventListener('click', handleAddHomeworkClick);
+    });
+
+    const addHomeworkForm = document.getElementById('addHomeworkForm');
+    if (addHomeworkForm) {
+        addHomeworkForm.removeEventListener('submit', handleFormSubmit);
+        addHomeworkForm.addEventListener('submit', handleFormSubmit);
+    } else {
+        console.error('addHomeworkForm element not found');
+    }
+}
+
+function handleAddHomeworkClick(event) {
+    console.log('Add Homework button clicked for patient ID:', event.currentTarget.getAttribute('data-patient-id'));
+    const button = event.currentTarget;
+    const patientId = button.getAttribute('data-patient-id');
+    const patientName = button.getAttribute('data-patient-name');
+    openAddHomeworkModal(patientId, patientName);
+}
+
+function handleFormSubmit(event) {
+    event.preventDefault(); // Prevent default form submission
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    console.log('Form data being submitted:');
+    for (let [key, value] of formData.entries()) {
+        console.log(`${key}: ${value}`);
+    }
+    fetch(form.action, {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Network response was not ok: ' + response.statusText);
+        }
+        return response.json();
+    })
+    .then(data => {
+        console.log('Response:', data);
+        if (data.success) {
+            alert('Homework added successfully!');
+            closeAddHomeworkModal();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Failed to add homework: ' + error.message);
+    });
+}
+
+function openAddHomeworkModal(patientId, patientName) {
+    const modal = document.getElementById('addHomeworkModal');
     if (!modal) {
         console.error('Modal element not found');
         return;
     }
     document.getElementById('modalPatientId').value = patientId;
     document.getElementById('modalPatientName').textContent = patientName;
-    document.getElementById('taskDescription').value = '';
+    document.getElementById('homeworkDescription').value = '';
     modal.style.display = 'block';
 }
 
-function closeAddTaskModal() {
-    const modal = document.getElementById('addTaskModal');
+function closeAddHomeworkModal() {
+    const modal = document.getElementById('addHomeworkModal');
     if (modal) {
         modal.style.display = 'none';
     }
@@ -237,6 +296,71 @@ function closeAddTaskModal() {
             const currentSection = window.location.pathname.split('/').pop() || 'home';
             loadContent(currentSection);
         });
+
+
+
+
+function viewProgress(patientId) {
+    fetch(`/prof/homework/progress/${patientId}`, {
+        method: 'GET',
+        headers: {
+            'Accept': 'text/html'
+        }
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Failed to fetch homework');
+        }
+        return response.text();
+    })
+    .then(html => {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, 'text/html');
+        const modalContent = doc.querySelector('#progressModal');
+        if (modalContent) {
+            const existingModal = document.getElementById('progressModal');
+            if (existingModal) {
+                existingModal.remove();
+            }
+            document.body.appendChild(modalContent);
+            modalContent.style.display = 'block';
+        } else {
+            console.error('Progress modal not found in response');
+            alert('Failed to load progress modal.');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Failed to load homework: ' + error.message);
+    });
+}
+
+
+function closeProgressModal() {
+    const modal = document.getElementById('progressModal');
+    if (modal) {
+        modal.style.display = 'none';
+        modal.remove();
+    }
+}
+
+function addYoutubeLink() {
+            const checkbox = document.getElementById('add-video-checkbox');
+        const videoSection = document.getElementById('video-link-section');
+
+        checkbox.addEventListener('change', () => {
+            if (checkbox.checked) {
+                videoSection.style.display = 'block';
+            } else {
+                videoSection.style.display = 'none';
+            }
+        });
+    }
+document.addEventListener('DOMContentLoaded', () => {
+        loadContent('home'); // Load home content and set active class
+        attachEventListeners();
+    });   
+
     </script>
 </body>
 </html>

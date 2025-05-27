@@ -190,8 +190,9 @@ function closeModal(modalId) {
     document.getElementById(modalId).style.display = 'none';
 }
 
-function showEditModal(id, patientId, fullName, gender, mobileNumber, address, date, status) {
+function showEditModal(id,email, patientId, fullName, gender, mobileNumber, address, date, status) {
     document.getElementById('editId-patient').value = id;
+    document.getElementById('editEmail-patient').value = email;
     document.getElementById('editPatientId-patient').value = patientId;
     document.getElementById('editFullName-patient').value = fullName;
     document.getElementById('editGender-patient').value = gender;

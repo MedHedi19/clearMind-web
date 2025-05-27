@@ -82,6 +82,7 @@
             width: 250px;
             background: linear-gradient(180deg, #861d2a 0%, #4a0e14 100%);
             color: white;
+            overflow-y: auto;
             padding: 1.5rem;
             box-shadow: 2px 0 5px rgba(0, 0, 0, 0.2);
             transition: width 0.3s ease;
@@ -182,20 +183,19 @@
             <!-- Sidebar -->
             <aside class="sidebar">
                 <h3>Patient Dashboard</h3>
-                <ul>
-                    <li><a onclick="loadContent('home')" data-page="_home.html.twig" class="active"><i class="fas fa-home"></i> Home</a></li>
-                    <li><a onclick="loadContent('appointments')" data-page="_appointments.html.twig"><i class="fas fa-calendar-alt"></i> Appointments</a></li>
-                    <li><a onclick="loadContent('games')" data-page="_games.html.twig"><i class="fas fa-gamepad"></i> Games</a></li>
-                    <li><a onclick="loadContent('chatbot')" data-page="_chatbot.html.twig"><i class="fas fa-robot"></i> Chatbot</a></li>
-                    <li><a onclick="loadContent('motivation')" data-page="_motivation.html.twig"><i class="fas fa-dumbbell"></i> GYM Motivation</a></li>
-                    <li><a onclick="loadContent('activity')" data-page="_activity.html.twig"><i class="fas fa-running"></i> Activity</a></li>
-                    <li><a onclick="loadContent('payments')" data-page="_payments.html.twig"><i class="fas fa-credit-card"></i> Payments</a></li>
-                    <li><a onclick="loadContent('coursesList')" data-page="_coursesList.html.twig"><i class="fas fa-book"></i> CoursesList</a></li>
-<li><a onclick="loadContent('notification')" data-page="_notification.html.twig"><i class="fas fa-bell"></i> Notification</a></li>
-
-<li><a onclick="loadContent('review')" data-page="_review.html.twig"><i class="fas fa-star"></i> Review</a></li>
-                    <li><a onclick="loadContent('settings')" data-page="_settings.html.twig"><i class="fas fa-cog"></i> Profile Settings</a></li>
-                </ul>
+                    <ul>
+                        <li><a onclick="loadContent('home')" data-page="_home.html.twig" class="active"><i class="fas fa-home"></i> Home</a></li>
+                        <li><a onclick="loadContent('appointments')" data-page="_appointments.html.twig"><i class="fas fa-calendar-alt"></i> Appointments</a></li>
+                        <li><a onclick="loadContent('coursesList')" data-page="_coursesList.html.twig"><i class="fas fa-book"></i> CoursesList</a></li>
+                        <li><a onclick="loadContent('homework')" data-page="_homework.html.twig"><i class="fas fa-book-open"></i> HomeWork</a></li>
+                        <li><a onclick="loadContent('activity')" data-page="_activity.html.twig"><i class="fas fa-running"></i> Activity</a></li>
+                        <li><a onclick="loadContent('motivation')" data-page="_motivation.html.twig"><i class="fas fa-dumbbell"></i> GYM Motivation</a></li>
+                        <li><a onclick="loadContent('review')" data-page="_review.html.twig"><i class="fas fa-star"></i> Review</a></li>
+                        <li><a onclick="loadContent('chatbot')" data-page="_chatbot.html.twig"><i class="fas fa-robot"></i> Chatbot</a></li>
+                        <li><a onclick="loadContent('games')" data-page="_games.html.twig"><i class="fas fa-gamepad"></i> Games</a></li>
+                        <li><a onclick="loadContent('payments')" data-page="_payments.html.twig"><i class="fas fa-credit-card"></i> Payments</a></li>
+                        <li><a onclick="loadContent('settings')" data-page="_settings.html.twig"><i class="fas fa-cog"></i> Profile Settings</a></li>
+                    </ul>
             </aside>
 
             <!-- Main -->

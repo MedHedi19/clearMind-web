@@ -116,7 +116,9 @@ final class CoachDashboardController extends AbstractController
         $chartData = [];
         $totalTasks = 0;
         $completedTasks = 0;
-
+   $fullCoach = null;
+        $patients = [];
+        $postsWithCoachNames = [];
         if ($section === 'home') {
             // Stats for top section
             $stats['totalPatients'] = $em->getRepository(Patient::class)->count([]);
@@ -153,13 +155,7 @@ final class CoachDashboardController extends AbstractController
 
             // Fetch patients (though not needed for task progress now)
             $patients = $em->getRepository(Patient::class)->findAll();
-        }
-
-        $fullCoach = null;
-        $patients = [];
-        $postsWithCoachNames = [];
-
-        if ($section === 'settings') {
+        }elseif ($section === 'settings') {
             $coachId = $coach['coach_id'];
             $fullCoach = $em->getRepository(Coach::class)->findOneBy(['coach_id' => $coachId]);
             if (!$fullCoach) {

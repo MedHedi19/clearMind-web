@@ -3,3 +3,27 @@ controllers:
         path: ../src/Controller/
         namespace: App\Controller
     type: attribute
+app_admin_connect_google:
+    path: /admin/connect/google
+    controller: App\Controller\AdminLoginController::connectGoogle
+
+app_admin_connect_google_check:
+    path: /admin/connect/google/check
+    controller: App\Controller\AdminLoginController::connectGoogleCheck
+    
+app_coach_connect_google:
+    path: /coach/connect/google
+    controller: App\Controller\CoachLoginController::connectGoogle
+
+app_coach_connect_google_check:
+    path: /coach/connect/google/check
+    controller: App\Controller\CoachLoginController::connectGoogleCheck
+app_prof_connect_google:
+    path: /prof/connect/google
+    controller: App\Controller\ProfLoginController::connectGoogle
+
+app_prof_connect_google_check:
+    path: /prof/connect/google/check
+    controller: App\Controller\ProfLoginController::connectGoogleCheck
+
+    

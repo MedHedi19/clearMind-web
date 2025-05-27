@@ -69,6 +69,9 @@ class Patient
     #[ORM\Column(type: "string", length: 100, nullable: true)]
     private ?string $price = null;
 
+    #[ORM\Column(type: "string", length: 100, nullable: true)]
+    private ?string $email = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -267,5 +270,14 @@ class Patient
     public function setPrice(?string $value): void
     {
         $this->price = $value;
+    }
+    public function getEmail()
+    {
+        return $this->email;
+    }
+
+    public function setEmail(?string $value)
+    {
+        $this->email = $value;
     }
 }

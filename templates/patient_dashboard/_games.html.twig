@@ -1,18 +1,21 @@
 {% block content %}
 <div class="container h-100 d-flex flex-column justify-content-center align-items-center">
-    <h2 class="mb-4 text-dark">let's have fun ☺️​</h2>
-    <div class="d-flex flex-row flex-wrap gap-3 justify-content-center">
-    <div class="d-flex gap-3">
-        <a href="https://www.friv.com" target="_blank" class="btn game-btn">Friv</a>
-        <a href="https://www.crazygames.com" target="_blank" class="btn game-btn">CrazyGames</a>
-        <a href="https://www.poki.com" target="_blank" class="btn game-btn">Poki</a>
+    <h2 class="mb-4 text-dark">Let's Have Fun ☺️</h2>
+    <div class="d-flex flex-wrap justify-content-center gap-4">
+        <!-- Classic Games -->
+        <a href="https://www.chess.com" target="_blank" class="btn game-btn classic">Chess</a>
+        <a href="https://sudoku.com" target="_blank" class="btn game-btn classic">Sudoku</a>
+        <a href="https://minesweeper.online" target="_blank" class="btn game-btn classic">Minesweeper</a>
+        <a href="https://www.jigsawplanet.com" target="_blank" class="btn game-btn classic">Puzzle</a>
+        <!-- Brain Training -->
+        <a href="https://app.lumosity.com" target="_blank" class="btn game-btn brain">Lumosity</a>
+        <a href="https://www.neuronation.com" target="_blank" class="btn game-btn brain">Neuronation</a>
+        <a href="https://www.braingymmer.com" target="_blank" class="btn game-btn brain">Braingymmer</a>
+        <a href="https://www.mentalup.co" target="_blank" class="btn game-btn brain">Mentalup</a>
+        <!-- Creative/Fun -->
+        <a href="https://quickdraw.withgoogle.com" target="_blank" class="btn game-btn creative">Quick Draw</a>
+        <a href="https://toytheater.com/maze" target="_blank" class="btn game-btn creative">The Maza</a>
     </div>
-    <div class="d-flex gap-3">
-        <a href="https://www.miniclip.com" target="_blank" class="btn game-btn">Miniclip</a>
-        <a href="https://www.kongregate.com" target="_blank" class="btn game-btn">Kongregate</a>
-        <a href="https://www.agame.com" target="_blank" class="btn game-btn">Agame</a>
-    </div>
-</div>
 </div>
 
 <style>
@@ -39,6 +42,25 @@
     .game-btn:focus {
         outline: none;
         box-shadow: 0 0 0 3px rgba(134, 29, 42, 0.3);
+    }
+    /* Optional: Differentiate groups with subtle styling */
+    .game-btn.classic {
+        background-color: #861d2a;
+    }
+    .game-btn.brain {
+        background-color: #a3242f;
+    }
+    .game-btn.creative {
+        background-color: #c02a35;
+    }
+    .game-btn.classic:hover {
+        background-color: #b31217;
+    }
+    .game-btn.brain:hover {
+        background-color: #d61820;
+    }
+    .game-btn.creative:hover {
+        background-color: #e91e63;
     }
 </style>
 {% endblock %}

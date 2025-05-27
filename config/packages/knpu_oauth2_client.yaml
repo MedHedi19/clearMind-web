@@ -1,0 +1,20 @@
+knpu_oauth2_client:
+    clients:
+        google_admin:
+            type: google
+            client_id: '%env(GOOGLE_CLIENT_ID)%'
+            client_secret: '%env(GOOGLE_CLIENT_SECRET)%'
+            redirect_route: 'app_admin_connect_google_check'
+            redirect_params: {}
+        google_coach:
+            type: google
+            client_id: '%env(GOOGLE_CLIENT_ID)%'
+            client_secret: '%env(GOOGLE_CLIENT_SECRET)%'
+            redirect_route: 'app_coach_connect_google_check'
+            redirect_params: {}
+        google_prof:
+            type: google
+            client_id: '%env(GOOGLE_CLIENT_ID)%'
+            client_secret: '%env(GOOGLE_CLIENT_SECRET)%'
+            redirect_route: 'app_prof_connect_google_check'
+            redirect_params: {}

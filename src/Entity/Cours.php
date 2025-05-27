@@ -2,124 +2,75 @@
 
 namespace App\Entity;
 
-use App\Repository\CoursRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: CoursRepository::class)]
+#[ORM\Entity]
+#[ORM\Table(name: 'Cours')]
 class Cours
 {
-   
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(type: 'integer')]
     private ?int $id = null;
 
-    #[ORM\Column(type: 'string', length: 100)]
-    private string $titre;
+    #[ORM\Column(type: 'string', length: 50)]
+    private string $profId;
 
     #[ORM\Column(type: 'text')]
-    private string $description;
+    private string $content;
+
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    private ?string $videoLink = null;
 
     #[ORM\Column(type: 'datetime')]
-    private \DateTimeInterface $dateDebut;
-
-    #[ORM\Column(type: 'datetime')]
-    private \DateTimeInterface $dateFin;
-
-   
-
-    #[ORM\Column(type: 'string', length: 50)]
-    private string $code;
-
-    #[ORM\Column(type: 'string', length: 50)]
-    private string $niveau;
-
-    #[ORM\Column(type: 'string', length: 100)]
-    private string $enseignant;
-
-    // === GETTERS & SETTERS ===
+    private \DateTimeInterface $createdAt;
 
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getTitre(): string
+    public function getProfId(): string
     {
-        return $this->titre;
+        return $this->profId;
     }
 
-    public function setTitre(string $titre): self
+    public function setProfId(string $profId): self
     {
-        $this->titre = $titre;
+        $this->profId = $profId;
         return $this;
     }
 
-    public function getDescription(): string
+    public function getContent(): string
     {
-        return $this->description;
+        return $this->content;
     }
 
-    public function setDescription(string $description): self
+    public function setContent(string $content): self
     {
-        $this->description = $description;
+        $this->content = $content;
         return $this;
     }
 
-    public function getDateDebut(): \DateTimeInterface
+    public function getVideoLink(): ?string
     {
-        return $this->dateDebut;
+        return $this->videoLink;
     }
 
-    public function setDateDebut(\DateTimeInterface $dateDebut): self
+    public function setVideoLink(?string $videoLink): self
     {
-        $this->dateDebut = $dateDebut;
+        $this->videoLink = $videoLink;
         return $this;
     }
 
-    public function getDateFin(): \DateTimeInterface
+    public function getCreatedAt(): \DateTimeInterface
     {
-        return $this->dateFin;
+        return $this->createdAt;
     }
 
-    public function setDateFin(\DateTimeInterface $dateFin): self
+    public function setCreatedAt(\DateTimeInterface $createdAt): self
     {
-        $this->dateFin = $dateFin;
-        return $this;
-    }
-
-   
-
-    public function getCode(): string
-    {
-        return $this->code;
-    }
-
-    public function setCode(string $code): self
-    {
-        $this->code = $code;
-        return $this;
-    }
-
-    public function getNiveau(): string
-    {
-        return $this->niveau;
-    }
-
-    public function setNiveau(string $niveau): self
-    {
-        $this->niveau = $niveau;
-        return $this;
-    }
-
-    public function getEnseignant(): string
-    {
-        return $this->enseignant;
-    }
-
-    public function setEnseignant(string $enseignant): self
-    {
-        $this->enseignant = $enseignant;
+        $this->createdAt = $createdAt;
         return $this;
     }
 }

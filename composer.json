@@ -13,6 +13,8 @@
         "doctrine/orm": "^3.3",
         "guzzlehttp/guzzle": "^7.9",
         "http-interop/http-factory-guzzle": "^1.2",
+        "knpuniversity/oauth2-client-bundle": "*",
+        "league/oauth2-google": "^4.0",
         "nyholm/psr7": "*",
         "php-http/discovery": "^1.20",
         "php-http/guzzle7-adapter": "^1.1",

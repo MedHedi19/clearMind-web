@@ -12,27 +12,44 @@ use Symfony\Component\Routing\Annotation\Route;
 
 final class DoctorLoginController extends AbstractController
 {
-    #[Route('/doctor/doctorLogin', name: 'app_doctor_login')]
-    public function login(Request $request, EntityManagerInterface $em, SessionInterface $session): Response
-    {
-        $error = null;
+        #[Route('/doctor/doctorLogin', name: 'app_doctor_login')]
+public function login(Request $request, EntityManagerInterface $em, SessionInterface $session): Response
+{
+    $error = null;
 
-        if ($request->isMethod('POST')) {
-            $doctorId = $request->request->get('doctor_id');
-            $password = $request->request->get('password');
+    if ($request->isMethod('POST')) {
+        $doctor_id = $request->request->get('doctor_id');
+        $password = $request->request->get('password');
 
-            $doctor = $em->getRepository(Doctor::class)->findOneBy(['doctor_id' => $doctorId]);
+        $doctor = $em->getRepository(Doctor::class)->findOneBy(['doctor_id' => $doctor_id]);
 
-            if ($doctor && $doctor->getPassword() === $password) {
-                $session->set('doctor_id', $doctor->getId());
-                return $this->redirectToRoute('app_doctor_dashboard'); // Make sure this route exists
+        if ($doctor) {
+            if ($doctor->getPassword() === $password) {
+                $session->set('doctor', [
+                    'doctor_id' => $doctor->getDoctor_id(),
+                    'full_name' => $doctor->getFull_name(),
+                ]);
+                return $this->redirectToRoute('app_doctor_dashboard');
+            } else {
+                $this->addFlash('error', 'Invalid username or password.');
             }
-
-            $error = 'Invalid Doctor ID or password.';
+        } else {
+            $this->addFlash('error', 'Invalid username or password.');
         }
 
-        return $this->render('doctor_login/index.html.twig', [
-            'error' => $error,
-        ]);
+        // Redirect back to the login page on error
+        return $this->redirectToRoute('app_doctor_login');
+    }
+
+    // Render the login page for GET requests
+    return $this->render('doctor_login/index.html.twig', [
+        'error' => $error,
+    ]);
+}
+#[Route('/doctor/logout', name: 'app_doctor_logout')]
+    public function logout(SessionInterface $session): Response
+    {
+        $session->remove('doctor');
+        return $this->redirectToRoute('app_doctor_login');
     }
 }
