@@ -5,6 +5,8 @@ namespace App\Controller;
 use App\Entity\Patient;
 use App\Service\PasswordResetService;
 use Doctrine\ORM\EntityManagerInterface;
+use KnpU\OAuth2ClientBundle\Client\ClientRegistry;
+use League\OAuth2\Client\Provider\Exception\IdentityProviderException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -48,6 +50,57 @@ class PatientLoginController extends AbstractController
         $session->remove('patient');
         return $this->redirectToRoute('app_patient_login');
     }
+
+
+#[Route('/patient/connect/google', name: 'app_patient_connect_google')]
+    public function connectGoogle(ClientRegistry $clientRegistry): Response
+        {
+    $redirectUri = $this->generateUrl('app_patient_connect_google_check', [], true);
+    return $clientRegistry->getClient('google_patient')->redirect(['email', 'profile'], [], [
+        'redirect_uri' => $redirectUri
+    ]);
+}
+
+    #[Route('/patient/connect/google/check', name: 'app_patient_connect_google_check')]
+public function connectGoogleCheck(Request $request, ClientRegistry $clientRegistry, EntityManagerInterface $em, SessionInterface $session): Response
+    {
+        $client = $clientRegistry->getClient('google_patient');
+
+        try {
+            /** @var GoogleUser $user */
+            $user = $client->fetchUser();
+
+            $email = $user->getEmail();
+            $patient = $em->getRepository(Patient::class)->findOneBy(['email' => $email]);
+
+            if (!$patient) {
+                // Create a new patient if not exists
+                $patient = new Patient();
+                $patient->setEmail($email);
+                $patient->setFull_name($user->getName());
+                $patient->setPassword('google_oauth_' . uniqid()); // Dummy password
+                $patient->setGender('unknown'); // Adjust as needed
+                $patient->setDate(new \DateTime());
+                $patient->setImage($user->getAvatar() ?? 'default_image.jpg'); // Adjust as needed
+                $patient->setStatus('Active'); // Set default status to Active
+                $patient->setMobile_number('0000000000'); // Default mobile number, adjust as needed
+            $patient->setPatient_id(  str_pad(mt_rand(1, 999), 5, '0', STR_PAD_LEFT)); // Generate unique patient_id
+                $em->persist($patient);
+                $em->flush();
+            }
+
+            // Log the professor in
+            $session->set('patient', [
+                'patient_id' => $patient->getPatient_id(),
+            ]);
+
+            return $this->redirectToRoute('app_prof_dashboard');
+        } catch (IdentityProviderException $e) {
+            return $this->redirectToRoute('app_prof_login', ['error' => $e->getMessage()]);
+        }
+    }
+
+
     #[Route('/patient/forgot-password', name: 'app_patient_forgot_password', methods: ['POST'])]
     public function forgotPassword(Request $request, PasswordResetService $passwordResetService): Response
     {

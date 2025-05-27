@@ -18,3 +18,15 @@ knpu_oauth2_client:
             client_secret: '%env(GOOGLE_CLIENT_SECRET)%'
             redirect_route: 'app_prof_connect_google_check'
             redirect_params: {}
+        google_doctor:
+            type: google
+            client_id: '%env(GOOGLE_CLIENT_ID)%'
+            client_secret: '%env(GOOGLE_CLIENT_SECRET)%'
+            redirect_route: 'app_doctor_connect_google_check'
+            redirect_params: {}
+        google_patient:
+            type: google
+            client_id: '%env(GOOGLE_CLIENT_ID)%'
+            client_secret: '%env(GOOGLE_CLIENT_SECRET)%'
+            redirect_route: 'app_patient_connect_google_check'
+            redirect_params: {}

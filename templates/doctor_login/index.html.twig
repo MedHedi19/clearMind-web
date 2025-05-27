@@ -83,6 +83,28 @@
         text-decoration: none;
         color: #188ba7;
     }
+.google-login-button {
+            background: white;
+            color:#306090;
+            padding: 12px;
+            width: 94%;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            border: 1px solid #306090;
+        }
+        .google-login-button img {
+            width: 20px;
+            margin-right: 10px;
+        }
+        .google-login-button:hover {
+            background: #fcf9f9;
+        }
 
     .login-options a:hover {
         text-decoration: underline;
@@ -108,17 +130,78 @@
 
         <div class="login-options">
             <label><input type="checkbox" onclick="togglePassword()"> Show Password</label>
-            <a href="#">Forgot Password?</a>
+                <a href="#" class="forgot-password" onclick="openModal()">Forget Password?</a>
         </div>
 
         <button type="submit" class="login-button">Login</button>
+        <a href="{{ path('app_doctor_connect_google') }}" class="google-login-button">
+                <img src="{{ asset('images/google-icon.png') }}" alt="Google Icon">
+                Login with Google
+            </a>
     </form>
 </div>
+<!-- Forget Password Modal -->
+    <div id="forgotPasswordModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2>Reset Password</h2>
+            <form id="forgotPasswordForm">
+                <input type="email" id="resetEmail" class="login-input" placeholder="Enter your email" required>
+                <button type="submit" class="login-button">Reset Password</button>
+            </form>
+            <div id="modalMessage" class="modal-message"></div>
+        </div>
+    </div>
 
-<script>
-    function togglePassword() {
-        const pwdField = document.getElementById("password");
-        pwdField.type = pwdField.type === "password" ? "text" : "password";
-    }
-</script>
+    <script>
+        function togglePassword() {
+            const passwordInput = document.getElementById("password");
+            passwordInput.type = passwordInput.type === "password" ? "text" : "password";
+        }
+
+        function openModal() {
+            document.getElementById("forgotPasswordModal").style.display = "flex";
+            document.getElementById("modalMessage").innerHTML = "";
+            document.getElementById("resetEmail").value = "";
+        }
+
+        function closeModal() {
+            document.getElementById("forgotPasswordModal").style.display = "none";
+        }
+
+        document.getElementById("forgotPasswordForm").addEventListener("submit", function(event) {
+            event.preventDefault();
+            const email = document.getElementById("resetEmail").value;
+            const modalMessage = document.getElementById("modalMessage");
+
+            fetch("{{ path('app_doctor_forgot_password') }}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded",
+                },
+                body: "email=" + encodeURIComponent(email)
+            })
+            .then(response => response.json())
+            .then(data => {
+                modalMessage.className = "modal-message " + (data.success ? "modal-success" : "modal-error");
+                if (data.success) {
+                    modalMessage.innerHTML = `${data.message} Your new password is: <strong>${data.newPassword}</strong>`;
+                } else {
+                    modalMessage.innerHTML = data.message;
+                }
+            })
+            .catch(error => {
+                modalMessage.className = "modal-message modal-error";
+                modalMessage.innerHTML = "An error occurred. Please try again.";
+            });
+        });
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById("forgotPasswordModal");
+            if (event.target === modal) {
+                closeModal();
+            }
+        };
+    </script>
 {% endblock %}

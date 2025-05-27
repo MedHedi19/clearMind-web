@@ -150,6 +150,29 @@
         .modal-success {
             color: green;
         }
+        
+.google-login-button {
+            background: white;
+            color:#306090;
+            padding: 12px;
+            width: 94%;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            border: 1px solid #306090;
+        }
+        .google-login-button img {
+            width: 20px;
+            margin-right: 10px;
+        }
+        .google-login-button:hover {
+            background: #fcf9f9;
+        }
         @media (max-width: 480px) {
             .login-container {
                 margin: 20px;
@@ -178,8 +201,11 @@
                 <label><input type="checkbox" onclick="togglePassword()"> Show Password</label>
                 <a href="#" class="forgot-password" onclick="openModal()">Forget Password?</a>
             </div>
-
             <button type="submit" class="login-button">Login</button>
+            <a href="{{ path('app_patient_connect_google') }}" class="google-login-button">
+                <img src="{{ asset('images/google-icon.png') }}" alt="Google Icon">
+                Login with Google
+            </a>
         </form>
     </div>
   <!-- Forget Password Modal -->
