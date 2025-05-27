@@ -66,7 +66,7 @@ final class DoctorDashboardController extends AbstractController
         ]);
     }
 
-   #[Route('/doctor/doctorDashboard/{section}', name: 'app_doctor_dashboard_section')]
+  #[Route('/doctor/doctorDashboard/{section}', name: 'app_doctor_dashboard_section')]
 public function loadSection(
     string $section,
     SessionInterface $session,
@@ -87,6 +87,22 @@ public function loadSection(
         return $this->redirectToRoute('app_doctor_login');
     }
     $logger->info("Doctor full_name: " . ($fullDoctor->getFull_name() ?? 'Not set'));
+
+    // Initialize $data early
+    $data = [
+        'doctor' => [
+            'doctor_id' => $fullDoctor->getDoctor_id(),
+            'full_name' => $fullDoctor->getFull_name(),
+            'email' => $fullDoctor->getEmail(),
+            'mobile_number' => $fullDoctor->getMobile_number(),
+            'gender' => $fullDoctor->getGender(),
+            'specialized' => $fullDoctor->getSpecialized(),
+            'address' => $fullDoctor->getAddress(),
+            'image' => $fullDoctor->getImage() ?: 'https://via.placeholder.com/150x150.png?text=Doctor',
+            'date' => $fullDoctor->getDate(),
+        ],
+        'error' => null,
+    ];
 
     $stats = [];
     $chartData = [];
@@ -122,6 +138,9 @@ public function loadSection(
             'labels' => $labels,
             'data' => $patientData,
         ];
+
+        $data['stats'] = $stats;
+        $data['chartData'] = $chartData;
     } elseif ($section === 'appointments') {
         $appointments = $em->createQueryBuilder()
             ->select('a')
@@ -169,26 +188,9 @@ public function loadSection(
         default => throw $this->createNotFoundException('Section not found'),
     };
 
-    $data = [
-        'doctor' => [
-            'doctor_id' => $fullDoctor->getDoctor_id(),
-            'full_name' => $fullDoctor->getFull_name(),
-            'email' => $fullDoctor->getEmail(),
-            'mobile_number' => $fullDoctor->getMobile_number(),
-            'gender' => $fullDoctor->getGender(),
-            'specialized' => $fullDoctor->getSpecialized(),
-            'address' => $fullDoctor->getAddress(),
-            'image' => $fullDoctor->getImage() ?: 'https://via.placeholder.com/150x150.png?text=Doctor',
-            'date' => $fullDoctor->getDate(),
-        ],
-        'error' => null,
-        'stats' => $stats,
-        'chartData' => $chartData,
-        'patients' => $patients,
-    ];
-
     return $this->render($template, $data);
 }
+
     #[Route('/doctor/update-profile', name: 'app_doctor_update_profile', methods: ['POST'])]
     public function updateProfile(Request $request, SessionInterface $session, EntityManagerInterface $em): Response
     {
