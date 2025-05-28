@@ -214,6 +214,7 @@ $stats['activeStaff'] = [
             $appointments = $em->getRepository(Appointment::class)->findBy(['date_delete' => null]);
         } elseif ($section === 'patients') {
             $patients = $em->getRepository(Patient::class)->findAll();
+            $doctors = $em->getRepository(Doctor::class)->findAll();
         } elseif ($section === 'payments') {
             $queryBuilder = $em->createQueryBuilder();
             $queryBuilder->select('p', 'pay.total_price', 'pay.date_pay')
@@ -611,6 +612,7 @@ public function editProf(Request $request, Prof $prof, EntityManagerInterface $e
             $patient->setAddress($request->request->get('address'));
             $patient->setDate_modify(new \DateTime());
             $patient->setStatus($request->request->get('status'));
+            $patient->setDoctor($request->request->get('doctor')); // Set the doctor field
             $entityManager->flush();
             $this->logger->info('Patient ID ' . $patient->getId() . ' updated');
 

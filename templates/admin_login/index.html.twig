@@ -178,6 +178,7 @@
         .google-login-button:hover {
             background: #fcf9f9;
         }
+        
         @media (max-width: 480px) {
             .login-container {
                 margin: 20px;
@@ -213,6 +214,12 @@
                 Login with Google
             </a>
         </form>
+        <select name="login-type" class="login-input" onchange="navigateToLogin(this)">
+    <option value="{{ path('app_prof_login') }}">Prof Login</option>
+    <option value="{{ path('app_doctor_login') }}">Doctor Login</option>
+    <option value="{{ path('app_coach_login') }}">Coach Login</option>
+    <option value="{{ path('app_admin_login') }}" selected>Admin Login</option>
+</select>
     </div>
 
     {# Existing modal code remains unchanged #}
@@ -270,7 +277,11 @@
                 modalMessage.innerHTML = "An error occurred. Please try again.";
             });
         });
-
+function navigateToLogin(select) {
+    if (select.value) {
+        window.location.href = select.value;
+    }
+}
         // Close modal when clicking outside
         window.onclick = function(event) {
             const modal = document.getElementById("forgotPasswordModal");

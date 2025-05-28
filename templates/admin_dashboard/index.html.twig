@@ -190,7 +190,7 @@ function closeModal(modalId) {
     document.getElementById(modalId).style.display = 'none';
 }
 
-function showEditModal(id,email, patientId, fullName, gender, mobileNumber, address, date, status) {
+function showEditModal(id, email, patientId, fullName, gender, mobileNumber, address, date, status, doctor) {
     document.getElementById('editId-patient').value = id;
     document.getElementById('editEmail-patient').value = email;
     document.getElementById('editPatientId-patient').value = patientId;
@@ -199,6 +199,7 @@ function showEditModal(id,email, patientId, fullName, gender, mobileNumber, addr
     document.getElementById('editMobileNumber-patient').value = mobileNumber;
     document.getElementById('editAddress-patient').value = address;
     document.getElementById('editStatus-patient').value = status;
+    document.getElementById('editDoctor-patient').value = doctor || ''; // Set the doctor value
     document.getElementById('editForm-patient').action = '/patient/' + id + '/edit';
     document.getElementById('editModal-patient').style.display = 'block';
 }

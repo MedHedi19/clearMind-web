@@ -236,6 +236,60 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
     }
+    function openModal(id, patientId, fullName, description, diagnosis, treatment) {
+        // Populate modal fields with patient data
+        document.getElementById('patientId').value = id;
+        document.getElementById('patientDisplayId').value = patientId;
+        document.getElementById('fullName').value = fullName;
+        document.getElementById('description').value = description;
+        document.getElementById('diagnosis').value = diagnosis;
+        document.getElementById('treatment').value = treatment;
+        document.getElementById('errorMessage').style.display = 'none';
+        document.getElementById('editForm').action = '/doctor/patient/' + id + '/update-info';
+        // Show the modal
+        document.getElementById('editModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+        // Hide the modal and clear error message
+        document.getElementById('editModal').style.display = 'none';
+        document.getElementById('errorMessage').style.display = 'none';
+    }
+
+    // Close modal when clicking outside
+    document.getElementById('editModal').addEventListener('click', function(event) {
+        if (event.target === this) {
+            closeModal();
+        }
+    });
+
+    function openBookModal(id, patientId, name, gender, mobileNumber, address, doctor, specialized) {
+        document.getElementById('bookPatientId').value = patientId;
+        document.getElementById('bookPatientDisplayId').value = patientId;
+        document.getElementById('bookName').value = name;
+        document.getElementById('bookNameDisplay').value = name;
+        document.getElementById('bookGender').value = gender;
+        document.getElementById('bookMobileNumber').value = mobileNumber;
+        document.getElementById('bookAddress').value = address;
+        document.getElementById('bookSpecialized').value = specialized;
+        document.getElementById('bookDoctor').value = doctor;
+        document.getElementById('bookDiagnosis').value = '';
+        document.getElementById('bookTreatment').value = '';
+        document.getElementById('bookSchedule').value = '';
+        document.getElementById('bookErrorMessage').style.display = 'none';
+        document.getElementById('bookForm').action = '/doctor/patient/' + id + '/book';
+        document.getElementById('bookModal').style.display = 'flex';
+    }
+
+    function closeBookModal() {
+        document.getElementById('bookModal').style.display = 'none';
+        document.getElementById('bookErrorMessage').style.display = 'none';
+    }
+    document.getElementById('bookModal').addEventListener('click', function(event) {
+        if (event.target === this) {
+            closeBookModal();
+        }
+    });
     </script>
 </body>
 </html>

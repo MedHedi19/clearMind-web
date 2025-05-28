@@ -582,130 +582,137 @@ public function completeTask(int $taskId, Request $request, SessionInterface $se
 
         return $this->redirectToRoute('app_patient_dashboard_section', ['section' => 'settings']);
     }
-    #[Route('/patient/book-appointment', name: 'app_book_appointment', methods: ['POST'])]
-    public function bookAppointment(Request $request, EntityManagerInterface $em, SessionInterface $session): Response
-    {
-        $patient = $session->get('patient', []);
-        if (!$patient) {
-            $this->logger->warning('No patient data in session, redirecting to login');
-            return $this->redirectToRoute('app_patient_login');
-        }
+   #[Route('/patient/book-appointment', name: 'app_book_appointment', methods: ['POST'])]
+public function bookAppointment(Request $request, EntityManagerInterface $em, SessionInterface $session): Response
+{
+    $patient = $session->get('patient', []);
+    if (!$patient) {
+        $this->logger->warning('No patient data in session, redirecting to login');
+        return $this->redirectToRoute('app_patient_login');
+    }
 
-        $patientEntity = $em->getRepository(Patient::class)->find($request->request->get('patient_id'));
-        $doctorEntity = $em->getRepository(Doctor::class)->find($request->request->get('doctor_id'));
+    // Fetch patient using patient_id
+    $patientEntity = $em->getRepository(Patient::class)->findOneBy(['patient_id' => $request->request->get('patient_id')]);
+    // Fetch doctor using doctor_id
+    $doctorEntity = $em->getRepository(Doctor::class)->findOneBy(['doctor_id' => $request->request->get('doctor_id')]);
 
-        if (!$patientEntity || !$doctorEntity) {
-            $this->logger->error('Patient or Doctor not found');
-            $this->addFlash('error', 'Patient or Doctor not found.');
-            return $this->redirectToRoute('app_patient_dashboard_section', ['section' => 'appointments']);
-        }
-
-        $description = $request->request->get('description');
-        $schedule = $request->request->get('schedule');
-
-        if (!$description || !$schedule || !$request->request->get('doctor_id')) {
-            $this->logger->warning('Missing required form fields');
-            $this->addFlash('error', 'Please fill in all required fields.');
-            return $this->redirectToRoute('app_patient_dashboard_section', ['section' => 'appointments']);
-        }
-
-        try {
-            $appointment = new Appointment();
-            $appointment->setId(random_int(1, 1000000)); // Consider auto-increment or UUID in production
-            $appointment->setAppointment_id(random_int(1, 1000000)); // Unique appointment ID
-            $appointment->setPatient_id($patientEntity->getPatient_id());
-            $appointment->setName($patientEntity->getFull_name());
-            $appointment->setGender($patientEntity->getGender());
-            $appointment->setDescription($description);
-            $appointment->setDiagnosis(''); // Initially empty
-            $appointment->setTreatment(''); // Initially empty
-            $appointment->setMobile_number($patientEntity->getMobile_number());
-            $appointment->setAddress($patientEntity->getAddress());
-            $appointment->setDate(new \DateTime());
-            $appointment->setDate_modify(new \DateTime());
-            $appointment->setDate_delete(null); // No deletion date
-            $appointment->setStatus('Pending'); // Default status
-            $appointment->setDoctor($doctorEntity->getFull_name());
-            $appointment->setSpecialized($doctorEntity->getSpecialized());
-            $appointment->setSchedule(new \DateTime($schedule));
-
-            $em->persist($appointment);
-            $em->flush();
-
-            $this->logger->info('Appointment booked for patient ID ' . $patientEntity->getPatient_id());
-            $this->addFlash('success', 'Appointment booked successfully!');
-        } catch (\Exception $e) {
-            $this->logger->error('Failed to book appointment: ' . $e->getMessage());
-            $this->addFlash('error', 'Failed to book appointment. Please try again.');
-        }
-
+    if (!$patientEntity || !$doctorEntity) {
+        $this->logger->error('Patient or Doctor not found');
+        $this->addFlash('error', 'Patient or Doctor not found.');
         return $this->redirectToRoute('app_patient_dashboard_section', ['section' => 'appointments']);
     }
 
+    $description = $request->request->get('description');
+    $schedule = $request->request->get('schedule');
+
+    if (!$description || !$schedule || !$request->request->get('doctor_id')) {
+        $this->logger->warning('Missing required form fields');
+        $this->addFlash('error', 'Please fill in all required fields.');
+        return $this->redirectToRoute('app_patient_dashboard_section', ['section' => 'appointments']);
+    }
+
+    try {
+        $appointment = new Appointment();
+        $appointment->setId(random_int(1, 1000000)); // Consider auto-increment or UUID in production
+        $appointment->setAppointment_id(random_int(1, 1000000)); // Unique appointment ID
+        $appointment->setPatient_id($patientEntity->getPatient_id());
+        $appointment->setName($patientEntity->getFull_name());
+        $appointment->setGender($patientEntity->getGender());
+        $appointment->setDescription($description);
+        $appointment->setDiagnosis(''); // Initially empty
+        $appointment->setTreatment(''); // Initially empty
+        $appointment->setMobile_number($patientEntity->getMobile_number());
+        $appointment->setAddress($patientEntity->getAddress());
+        $appointment->setDate(new \DateTime());
+        $appointment->setDate_modify(new \DateTime());
+        $appointment->setDate_delete(null); // No deletion date
+        $appointment->setStatus('Pending'); // Default status
+        $appointment->setDoctor($patientEntity->getDoctor());
+        $appointment->setSpecialized($doctorEntity->getSpecialized());
+        $appointment->setSchedule(new \DateTime($schedule));
+
+        $em->persist($appointment);
+        $em->flush();
+
+        $this->logger->info('Appointment booked for patient ID ' . $patientEntity->getPatient_id());
+        $this->addFlash('success', 'Appointment booked successfully!');
+    } catch (\Exception $e) {
+        $this->logger->error('Failed to book appointment: ' . $e->getMessage());
+        $this->addFlash('error', 'Failed to book appointment. Please try again.');
+    }
+
+    return $this->redirectToRoute('app_patient_dashboard_section', ['section' => 'appointments']);
+}
+
     #[Route('/patient/patientDashboard/chatbot/stream', name: 'app_chatbot_stream', methods: ['GET', 'POST'])]
-    public function streamChatbot(Request $request): StreamedResponse
-    {
-        $userInput = $request->request->get('user_input');
-        if (!$userInput && $request->getMethod() === 'POST') {
-            return new StreamedResponse(function () {
-                echo "data: " . json_encode(['response' => 'Veuillez entrer une requête.']) . "\n\n";
-                flush();
-            }, 200, ['Content-Type' => 'text/event-stream']);
-        }
-
-        return new StreamedResponse(function () use ($userInput) {
-            $ollamaApiUrl = $_ENV['OLLAMA_API_URL'] ?? 'http://127.0.0.1:11435/api/generate';
-            $guidance = 'ne reponds qu\'aux questions médicales : ';
-            $payload = ['model' => 'llama3.2', 'prompt' => $guidance . $userInput, 'stream' => true];
-
-            try {
-                $response = $this->httpClient->request('POST', $ollamaApiUrl, [
-                    'json' => $payload,
-                    'stream' => true,
-                ]);
-
-                $fullResponse = '';
-                foreach ($this->httpClient->stream($response) as $chunk) {
-                    $line = trim($chunk->getContent());
-                    if ($line) {
-                        $json = json_decode($line, true);
-                        if (isset($json['response'])) {
-                            $partialResponse = $json['response'];
-                            if (strpos($partialResponse, '<think>') === false && strpos($partialResponse, '</think>') === false) {
-                                $fullResponse .= $partialResponse;
-                                echo "data: " . json_encode(['response' => $partialResponse]) . "\n\n";
-                                flush();
-                            }
-                        }
-                        if (isset($json['done']) && $json['done']) {
-                            echo "data: " . json_encode(['done' => true]) . "\n\n";
-                            flush();
-                            break;
-                        }
-                    }
-                }
-
-                if (!$fullResponse) {
-                    echo "data: " . json_encode(['response' => 'Aucune réponse valide reçue.']) . "\n\n";
-                    flush();
-                }
-            } catch (\Exception $e) {
-                $this->logger->error('Ollama API streaming failed: ' . $e->getMessage());
-                echo "data: " . json_encode(['response' => 'Erreur de connexion à l\'API Ollama: ' . $e->getMessage()]) . "\n\n";
-                flush();
-            }
-            echo "event: close\n\n";
+public function streamChatbot(Request $request): StreamedResponse
+{
+    $userInput = $request->query->get('user_input');
+    if (!$userInput) {
+        return new StreamedResponse(function () {
+            echo "data: " . json_encode(['response' => 'Veuillez entrer une requête.']) . "\n\n";
             flush();
         }, 200, [
             'Content-Type' => 'text/event-stream',
             'Cache-Control' => 'no-cache',
             'Connection' => 'keep-alive',
+            'Access-Control-Allow-Origin' => '*',
         ]);
     }
 
+    return new StreamedResponse(function () use ($userInput) {
+        $ollamaApiUrl = $_ENV['OLLAMA_API_URL'] ?? 'http://127.0.0.1:11436/api/generate';
+        $guidance = 'ne reponds qu\'aux questions médicales : ';
+        $payload = ['model' => 'llama3.2', 'prompt' => $guidance . $userInput, 'stream' => true];
+
+        try {
+            $response = $this->httpClient->request('POST', $ollamaApiUrl, [
+                'json' => $payload, // Pass stream=true in the payload, not as an option
+            ]);
+
+            $fullResponse = '';
+            foreach ($this->httpClient->stream($response) as $chunk) {
+                $line = trim($chunk->getContent());
+                if ($line) {
+                    $json = json_decode($line, true);
+                    if (isset($json['response'])) {
+                        $partialResponse = $json['response'];
+                        if (strpos($partialResponse, '<think>') === false && strpos($partialResponse, '</think>') === false) {
+                            $fullResponse .= $partialResponse;
+                            echo "data: " . json_encode(['response' => $partialResponse]) . "\n\n";
+                            flush();
+                        }
+                    }
+                    if (isset($json['done']) && $json['done']) {
+                        echo "data: " . json_encode(['done' => true]) . "\n\n";
+                        flush();
+                        break;
+                    }
+                }
+            }
+
+            if (!$fullResponse) {
+                echo "data: " . json_encode(['response' => 'Aucune réponse valide reçue.']) . "\n\n";
+                flush();
+            }
+        } catch (\Exception $e) {
+            $this->logger->error('Ollama API streaming failed: ' . $e->getMessage() . ' | Stack trace: ' . $e->getTraceAsString());
+            echo "data: " . json_encode(['response' => 'Erreur de connexion à l\'API Ollama: ' . $e->getMessage()]) . "\n\n";
+            flush();
+        }
+        echo "event: close\n\n";
+        flush();
+    }, 200, [
+        'Content-Type' => 'text/event-stream',
+        'Cache-Control' => 'no-cache',
+        'Connection' => 'keep-alive',
+        'Access-Control-Allow-Origin' => '*',
+    ]);
+}
+
     private function getOllamaResponse(string $userInput): ?string
     {
-        $ollamaApiUrl = $_ENV['OLLAMA_API_URL'] ?? 'http://127.0.0.1:11435/api/generate';
+        $ollamaApiUrl = $_ENV['OLLAMA_API_URL'] ?? 'http://127.0.0.1:11436/api/generate';
         $guidance = 'ne reponds qu\'aux questions médicales : ';
         $payload = [
             'model' => 'llama3.2',

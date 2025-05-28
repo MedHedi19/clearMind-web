@@ -139,6 +139,12 @@
                 Login with Google
             </a>
     </form>
+    <select name="login-type" class="login-input" onchange="navigateToLogin(this)">
+    <option value="{{ path('app_prof_login') }}">Prof Login</option>
+    <option value="{{ path('app_doctor_login') }}" selected>Doctor Login</option>
+    <option value="{{ path('app_coach_login') }}">Coach Login</option>
+    <option value="{{ path('app_admin_login') }}">Admin Login</option>
+</select>
 </div>
 <!-- Forget Password Modal -->
     <div id="forgotPasswordModal" class="modal">
@@ -195,7 +201,11 @@
                 modalMessage.innerHTML = "An error occurred. Please try again.";
             });
         });
-
+function navigateToLogin(select) {
+    if (select.value) {
+        window.location.href = select.value;
+    }
+}
         // Close modal when clicking outside
         window.onclick = function(event) {
             const modal = document.getElementById("forgotPasswordModal");

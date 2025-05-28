@@ -13,7 +13,7 @@ use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Routing\Attribute\Route;
-
+use Symfony\Component\HttpFoundation\JsonResponse;
 final class DoctorDashboardController extends AbstractController
 {
     private LoggerInterface $logger;
@@ -191,6 +191,26 @@ public function loadSection(
     return $this->render($template, $data);
 }
 
+
+      #[Route('/doctor/patient/{id}/update-info', name: 'app_doctor_patient_update_info', methods: ['POST'])]
+    public function updatePatientInfo(Request $request, Patient $patient, EntityManagerInterface $entityManager): Response
+    {
+        if ($request->isMethod('POST')) {
+            $patient->setFull_name($request->request->get('fullName'));
+            $patient->setDescription($request->request->get('description'));
+            $patient->setDiagnosis($request->request->get('diagnosis'));
+            $patient->setTreatment($request->request->get('treatment'));
+            $patient->setDate_modify(new \DateTime());
+            $entityManager->flush();
+            $this->logger->info('Patient ID ' . $patient->getId() . ' info updated');
+
+            return $this->redirect($request->headers->get('referer'));
+        }
+
+        return $this->redirect($request->headers->get('referer'));
+    }
+
+    
     #[Route('/doctor/update-profile', name: 'app_doctor_update_profile', methods: ['POST'])]
     public function updateProfile(Request $request, SessionInterface $session, EntityManagerInterface $em): Response
     {
@@ -324,5 +344,54 @@ public function loadSection(
         }
 
         return $this->redirectToRoute('app_doctor_dashboard_section', ['section' => 'settings']);
+    }
+    #[Route('/doctor/patient/{id}/book', name: 'app_doctor_patient_book', methods: ['POST'])]
+    public function bookAppointment(Request $request, Patient $patient, EntityManagerInterface $entityManager): Response
+    {
+        if ($request->isMethod('POST')) {
+            $appointment = new Appointment();
+            $appointment->setPatient_id($request->request->get('patient_id'));
+            $appointment->setName($request->request->get('name'));
+            $appointment->setGender($request->request->get('gender'));
+            $appointment->setMobile_number($request->request->get('mobile_number'));
+            $appointment->setAddress($request->request->get('address'));
+            $appointment->setDescription($request->request->get('description', ''));
+            $appointment->setDiagnosis($request->request->get('diagnosis'));
+            $appointment->setTreatment($request->request->get('treatment'));
+            $appointment->setDoctor($request->request->get('doctor'));
+            $appointment->setSpecialized($request->request->get('specialized'));
+            $appointment->setSchedule(new \DateTime($request->request->get('schedule')));
+            $appointment->setStatus($request->request->get('status'));
+            $appointment->setDate(new \DateTime());
+            $appointment->setDate_modify(new \DateTime());
+
+            // Generate a random appointment_id between 10 and 100
+            $maxAttempts = 10;
+            $attempt = 0;
+            $appointmentRepository = $entityManager->getRepository(Appointment::class);
+
+            do {
+                $randomId = random_int(10, 100);
+                $existingAppointment = $appointmentRepository->findOneBy(['appointment_id' => $randomId]);
+                $attempt++;
+
+                if (!$existingAppointment) {
+                    $appointment->setAppointment_id($randomId);
+                    break;
+                }
+
+                if ($attempt >= $maxAttempts) {
+                    throw new \Exception('Unable to generate a unique appointment ID after ' . $maxAttempts . ' attempts.');
+                }
+            } while (true);
+
+            $entityManager->persist($appointment);
+            $entityManager->flush();
+            $this->logger->info('Appointment ID ' . $appointment->getId() . ' created for Patient ID ' . $patient->getId());
+
+            return $this->redirect($request->headers->get('referer'));
+        }
+
+        return $this->redirect($request->headers->get('referer'));
     }
 }
